@@ -974,6 +974,7 @@ button.hw:active { transform: scale(.98); }
 .hwid .home-hq .hw-x { flex: 1 1 auto; min-width: 0; }
 .hwid .home-hq .hw-s { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hwid .home-hq .hgo { flex: none; }
+.hwid .home-hq[hidden] { display: none; }
 .wn .hq-rate { display: inline-block; padding: 1px 8px; border-radius: 999px; background: rgba(255, 69, 58, .16); color: #D70015; font-weight: 700; font-variant-numeric: tabular-nums; }
 [data-theme="dark"] .wn .hq-rate { color: #FF6961; }
 @media (prefers-color-scheme: dark) {
@@ -5899,7 +5900,7 @@ button.hw:active { transform: scale(.98); }
 <header class="home-h"><p class="home-d" id="home-d"></p><h2 class="home-t" id="home-t">서진이의 공부노트</h2></header>
 <section class="htoday" aria-labelledby="htoday-t"><h3 class="htoday-t" id="htoday-t">오늘 할 일</h3><div class="hwid"><button type="button" class="glass hw home-wn" id="home-wn"><span class="hw-i"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10a2 2 0 0 1 2 2v14l-3-2-3 2-3-2-3 2V6a2 2 0 0 1 2-2z"/><path d="M9.5 9.5l5 5M14.5 9.5l-5 5"/></svg></span><span class="hw-x"><span class="hw-t">오답 노트</span><span class="hw-s" id="hwn-s">틀린 문제를 모아 다시 풀어요</span></span></button>
 <button type="button" class="glass hw home-dd" id="home-dd"><span class="hw-i"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg></span><span class="hw-x"><span class="hw-t" id="hdd-t">시험 D-day</span><span class="hw-s" id="hdd-s">날짜를 정하면 하루 분량을 알려 줘요</span></span></button>
-<button type="button" class="glass hw home-hq" id="home-hq"><span class="hw-i"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><circle cx="16.5" cy="9" r="2.6"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M14 14.2a4.6 4.6 0 0 1 6.5 4.3"/></svg></span><span class="hw-x"><span class="hw-t">많이 틀린 문제</span><span class="hw-s" id="hhq-s">친구들이 많이 틀린 문제를 모아 풀어요</span></span><span class="hgo"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9.5 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button></div></section>
+<button type="button" class="glass hw home-hq" id="home-hq" hidden><span class="hw-i"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><circle cx="16.5" cy="9" r="2.6"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M14 14.2a4.6 4.6 0 0 1 6.5 4.3"/></svg></span><span class="hw-x"><span class="hw-t">많이 틀린 문제</span><span class="hw-s" id="hhq-s">친구들이 많이 틀린 문제를 모아 풀어요</span></span><span class="hgo"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9.5 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button></div></section>
 <section class="glass hring" aria-labelledby="hring-t"><h3 id="hring-t">시험 범위 진도</h3>
 <div class="hring-in"><svg class="rings" id="rings" viewBox="0 0 112 112" role="img" aria-label="과목별 진도"><circle class="tr rk" cx="56" cy="56" r="49"/><circle class="ar rk" id="ar-ks" cx="56" cy="56" r="49" stroke-dasharray="0 400" transform="rotate(-90 56 56)" style="opacity:0"/><circle class="tr rs" cx="56" cy="56" r="36"/><circle class="ar rs" id="ar-sa" cx="56" cy="56" r="36" stroke-dasharray="0 400" transform="rotate(-90 56 56)" style="opacity:0"/><circle class="tr re" cx="56" cy="56" r="23"/><circle class="ar re" id="ar-en" cx="56" cy="56" r="23" stroke-dasharray="0 400" transform="rotate(-90 56 56)" style="opacity:0"/></svg><div class="rleg"><div class="rl" data-k="ks"><span class="rl-n">한국사2</span><span class="rl-v"><b id="rv-ks">0</b><small id="ru-ks"></small></span></div><div class="rl" data-k="sa"><span class="rl-n">통합사회2</span><span class="rl-v"><b id="rv-sa">0</b><small id="ru-sa"></small></span></div><div class="rl" data-k="en"><span class="rl-n">영어 단어</span><span class="rl-v"><b id="rv-en">0</b><small id="ru-en"></small></span></div></div></div></section>
 <button type="button" class="cont" id="home-cont" hidden><span class="cont-x"><span class="cont-l">이어서 하기</span><span class="cont-s" id="home-cont-s"></span><span class="cont-n">마지막으로 보던 곳부터</span></span><span class="cont-go"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M8.5 5v14l11-7z" fill="currentColor"/></svg></span></button>
@@ -12445,8 +12446,11 @@ window.__enApply = function (ev) {
     var m = null; try { m = typeof raw === 'string' ? JSON.parse(raw) : raw; } catch (e) {}
     if (m && m.ok) { hq.st = 'ok'; hq.list = m.list && typeof m.list === 'object' ? m.list : {}; hq.t = Date.now(); put('__qs-cache', hq.list); }
     else { hq.st = 'err'; hq.err = (m && m.error) || 'server'; if (!hq.list) { var c = get('__qs-cache', null); if (c && typeof c === 'object') hq.list = c; } }
+    // 서버가 읽기를 허락한 사람(규칙에 넣은 계정)에게만 홈 칸을 보여 줘요
+    if (m && m.ok) hqShow(true); else if (m && (m.error === 'rules' || m.error === 'login')) hqShow(false);
     if (mode === 'hard' && !run && !wn.hidden) renderList();
   };
+  function hqShow(on) { put('__hq-on', on ? 1 : 0); var b = doc.getElementById('home-hq'); if (b) b.hidden = !on; }
   function hqItems(s) {
     var d = data(), L = hq.list || {}, out = [];
     function take(src, by, mk) {
@@ -12740,6 +12744,8 @@ window.__enApply = function (ev) {
   var hw = doc.getElementById('home-wn'), hd = doc.getElementById('home-dd'), hh = doc.getElementById('home-hq');
   if (hw) hw.addEventListener('click', open);
   if (hh) hh.addEventListener('click', openHard);
+  if (hh && get('__hq-on', 0) === 1) hh.hidden = false;
+  if (qsCan('qstatLoad')) setTimeout(function () { if (hq.st !== 'wait') hqLoad(); }, 2500);   // 볼 수 있는 계정인지 조용히 확인
   if (hd) hd.addEventListener('click', ddOpen);
   window.__wnPaint();
   // 홈이 이 코드보다 먼저 그려졌으면 D-day 줄(하루 분량)이 빠져 있으니 한 번 더 그려요
