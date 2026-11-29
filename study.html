@@ -12490,7 +12490,8 @@ window.__enApply = function (ev) {
     var m = null; try { m = typeof raw === 'string' ? JSON.parse(raw) : raw; } catch (e) {}
     if (m && m.ok) {
       hq.st = 'ok'; hq.list = m.list && typeof m.list === 'object' ? m.list : {}; hq.t = Date.now(); put('__qs-cache', hq.list);
-      hq.users = m.users && typeof m.users === 'object' ? m.users : null;
+      // users가 오면(비어 있어도) 관리자 계정이에요. 아직 아무 기록이 없으면 서버가 null을 줘요
+      hq.users = 'users' in m ? (m.users && typeof m.users === 'object' ? m.users : {}) : null;
       hq.names = m.names && typeof m.names === 'object' ? m.names : {};
     }
     else { hq.st = 'err'; hq.err = (m && m.error) || 'server'; if (!hq.list) { var c = get('__qs-cache', null); if (c && typeof c === 'object') hq.list = c; } }
