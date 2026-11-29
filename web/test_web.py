@@ -21,6 +21,11 @@ def fb(route):
             if e in users and users[e][0] == b.get('password'):
                 return send(200, {'localId': users[e][1], 'idToken': 'IT1', 'refreshToken': 'RT1', 'expiresIn': '3600'})
             return send(400, {'error': {'message': 'INVALID_LOGIN_CREDENTIALS'}})
+        if 'signInWithIdp' in u:
+            pb = b.get('postBody', '')
+            if 'id_token=GOOD' in pb and 'providerId=google.com' in pb:
+                return send(200, {'localId': 'UIDJS', 'idToken': 'IT3', 'refreshToken': 'RT3', 'expiresIn': '3600', 'displayName': '서진 박', 'email': 'sj@gmail.com', 'providerId': 'google.com'})
+            return send(400, {'error': {'message': 'INVALID_IDP_RESPONSE'}})
         if 'signUp' in u:
             if e in users: return send(400, {'error': {'message': 'EMAIL_EXISTS'}})
             users[e] = (b['password'], 'UIDNEW'); return send(200, {'localId': 'UIDNEW', 'idToken': 'IT2', 'refreshToken': 'RT2', 'expiresIn': '3600'})
@@ -81,6 +86,23 @@ with sync_playwright() as p:
             
             pg.screenshot(path='/tmp/claude-0/w/t/gate_after.png')
         # 과목 열기
+        # 구글 로그인: 버튼 → 구글 주소로, 돌아오면 같은 uid로 로그인
+        if pg.is_visible('#wa-gate #wa-gg'):
+            gurl = []
+            ctx.route(re.compile(r'https://accounts\.google\.com/.*'), lambda r: (gurl.append(r.request.url), r.fulfill(status=200, body='google')))
+            pg.click('#wa-gg'); pg.wait_for_timeout(800)
+            g = gurl[0] if gurl else ''
+            ok('client_id=1024534783047-7itjugd63ibva7g6n530mfakgvm8540n' in g and 'response_type=id_token' in g and 'redirect_uri=http%3A%2F%2F127.0.0.1%3A8765%2F' in g, '구글 버튼 → 구글 로그인 주소')
+            st = re.search(r'state=([^&]+)', g).group(1)
+            pg.goto('http://127.0.0.1:8765/#state=%s&id_token=GOOD&authuser=0' % st); pg.wait_for_timeout(2000)
+            ok(pg.is_hidden('#wa-gate') and pg.evaluate("location.hash") == '', '구글에서 돌아오면 로그인되고 주소 정리')
+            pg.click('#bnav [data-nav=acct]'); pg.wait_for_timeout(300)
+            ok('서진 박(으)로 로그인됨' in pg.inner_text('#wa-box') and pg.inner_text('#ha-t') == '서진 박', '구글 이름으로 보임')
+            pg.click('#wa-out'); pg.wait_for_timeout(200)
+            pg.goto('about:blank'); pg.goto('http://127.0.0.1:8765/#state=WRONG&id_token=GOOD'); pg.wait_for_timeout(1500)
+            ok(pg.is_visible('#wa-gate') and '다시 해' in pg.inner_text('#wa-msg'), '이상한 state는 거절')
+            pg.goto('about:blank'); pg.goto('http://127.0.0.1:8765/#error=access_denied&state=x'); pg.wait_for_timeout(1500)
+            ok('취소' in pg.inner_text('#wa-msg'), '구글 로그인 취소 안내')
         ok(not errs, '페이지 오류 없음 %s' % errs[:2])
         ctx.close()
     b.close()

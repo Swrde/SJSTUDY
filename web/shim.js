@@ -8,6 +8,8 @@
   var AUTH = 'https://identitytoolkit.googleapis.com/v1/accounts:';
   var TOKEN = 'https://securetoken.googleapis.com/v1/token?key=' + KEY;
   var DOM = '@id.example.com', SK = '__web-acct';
+  // 구글 로그인: 안드로이드 앱과 같은 웹 클라이언트 ID라서 같은 구글 계정이면 같은 Firebase 계정(uid)으로 들어와요
+  var GCLIENT = '1024534783047-7itjugd63ibva7g6n530mfakgvm8540n.apps.googleusercontent.com', GK = '__g-login';
 
   function load() { try { return JSON.parse(localStorage.getItem(SK) || 'null'); } catch (e) { return null; } }
   function store(a) { try { if (a) localStorage.setItem(SK, JSON.stringify(a)); else localStorage.removeItem(SK); } catch (e) {} }
@@ -30,8 +32,9 @@
   function post(op, body) {
     return call(AUTH + op + '?key=' + KEY, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   }
-  function save(r, id) {
+  function save(r, id, gname) {
     var a = { uid: r.localId, it: r.idToken, rt: r.refreshToken, exp: Date.now() + (+r.expiresIn || 3600) * 1000, lid: id };
+    if (gname !== undefined) { a.g = 1; a.gname = gname; }
     store(a); return a;
   }
   var LOGOUT = { INVALID_REFRESH_TOKEN: 1, TOKEN_EXPIRED: 1, USER_NOT_FOUND: 1, USER_DISABLED: 1, INVALID_ID_TOKEN: 1, MISSING_REFRESH_TOKEN: 1 };
@@ -60,11 +63,22 @@
     INVALID_LOGIN_CREDENTIALS: '아이디나 비밀번호가 맞지 않아요', EMAIL_NOT_FOUND: '아이디나 비밀번호가 맞지 않아요', INVALID_PASSWORD: '아이디나 비밀번호가 맞지 않아요',
     WEAK_PASSWORD: '비밀번호는 6자 이상이어야 해요', INVALID_EMAIL: '아이디는 영어 소문자·숫자로 4~20자예요', BAD_ID: '아이디는 영어 소문자·숫자로 4~20자예요',
     TOO_MANY_ATTEMPTS_TRY_LATER: '너무 여러 번 시도했어요. 잠시 뒤에 다시 해 주세요', USER_DISABLED: '사용이 멈춘 계정이에요',
+    G_CANCEL: '구글 로그인을 취소했어요', G_STATE: '구글 로그인을 다시 해 주세요', INVALID_IDP_RESPONSE: '구글 로그인 정보를 확인하지 못했어요',
+    G_SETUP: '구글 로그인 설정이 아직 안 됐어요 (redirect_uri)',
     OPERATION_NOT_ALLOWED: '서버에서 이 로그인 방법이 꺼져 있어요', BAD_KEY: '서버 열쇠가 맞지 않아요'
   };
 
   W.__webAcct = {
-    me: function () { var a = load(); return a && a.uid ? { uid: a.uid, id: a.lid || '' } : null; },
+    me: function () { var a = load(); return a && a.uid ? { uid: a.uid, id: a.lid || '', g: !!a.g, name: a.gname || '' } : null; },
+    google: function () {
+      var st = Math.random().toString(36).slice(2) + Date.now().toString(36), nonce = Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+      try { localStorage.setItem(GK, JSON.stringify({ st: st, nonce: nonce })); } catch (e) {}
+      var back = location.origin + location.pathname;
+      location.href = 'https://accounts.google.com/o/oauth2/v2/auth?client_id=' + encodeURIComponent(GCLIENT)
+        + '&redirect_uri=' + encodeURIComponent(back) + '&response_type=id_token&scope=' + encodeURIComponent('openid email profile')
+        + '&nonce=' + nonce + '&state=' + st + '&prompt=select_account';
+    },
+    pending: null,
     say: function (e) { var c = e && e.code; return SAY[c] || ('서버 오류가 났어요 (' + (c || '?') + ')'); },
     signIn: async function (id, pw) {
       var i = cleanId(id); if (!i) throw Err('BAD_ID');
@@ -79,6 +93,25 @@
     },
     logout: function () { store(null); try { localStorage.removeItem('rank-sent'); } catch (e) {} }
   };
+
+  // 구글에서 돌아왔으면 (#id_token=…) Firebase 계정으로 바꿔요
+  (function () {
+    var h = location.hash || '';
+    if (h.indexOf('id_token=') < 0 && h.indexOf('error=') < 0) return;
+    var q = {}; h.slice(1).split('&').forEach(function (kv) { var i = kv.indexOf('='); if (i > 0) q[decodeURIComponent(kv.slice(0, i))] = decodeURIComponent(kv.slice(i + 1).replace(/\+/g, ' ')); });
+    if (!q.state && !q.id_token) return;
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    var g = null; try { g = JSON.parse(localStorage.getItem(GK) || 'null'); localStorage.removeItem(GK); } catch (e) {}
+    W.__webAcct.pending = (async function () {
+      if (q.error) throw Err(q.error === 'access_denied' ? 'G_CANCEL' : q.error === 'redirect_uri_mismatch' ? 'G_SETUP' : q.error);
+      if (!g || g.st !== q.state) throw Err('G_STATE');
+      var r = await post('signInWithIdp', { postBody: 'id_token=' + encodeURIComponent(q.id_token) + '&providerId=google.com',
+        requestUri: location.origin + location.pathname, returnIdpCredential: true, returnSecureToken: true });
+      var lid = ''; if (r.email && /@id\.example\.com$/i.test(r.email)) lid = r.email.replace(/@id\.example\.com$/i, '');
+      return save(r, lid, r.displayName || r.firstName || '');
+    })();
+    W.__webAcct.pending.catch(function () {});   // 결과는 계정 화면(acct.js)이 받아서 보여 줘요
+  })();
 
   function rankUrl(path, it) { return DB + '/ranks' + path + '.json?auth=' + encodeURIComponent(it); }
   W.AppBridge = {
@@ -106,7 +139,7 @@
     openAccount: function () { try { W.__navShow && W.__navShow('acct'); } catch (e) {} },
     accountLine: function () {
       var a = load();
-      return JSON.stringify(a ? { on: true, t: a.lid || '내 계정', s: '랭킹에 참여 중' } : { on: false, t: '계정', s: '로그인하면 친구들과 랭킹을 겨뤄요' });
+      return JSON.stringify(a ? { on: true, t: a.gname || a.lid || '내 계정', s: '랭킹에 참여 중' } : { on: false, t: '계정', s: '로그인하면 친구들과 랭킹을 겨뤄요' });
     },
     pageReady: function () {},
     setTheme: function () {}

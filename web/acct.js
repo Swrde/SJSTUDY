@@ -17,6 +17,9 @@
     '.wa .wa-go{width:100%;min-height:48px;margin-top:14px;border:0;border-radius:12px;background:rgba(94,92,230,.92);color:#fff;font:inherit;font-weight:700}',
     '.wa .wa-go.wa-2{background:rgba(127,127,127,.16);color:inherit}',
     '.wa .wa-go:disabled{opacity:.5}',
+    '.wa .wa-gg{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px;margin-top:4px;border:0;border-radius:14px;background:#fff;color:#1f1f1f;font:inherit;font-weight:600;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12),0 4px 14px rgba(0,0,0,.12)}',
+    '.wa-or{display:flex;align-items:center;gap:10px;margin:14px 0 2px;font-size:13px;opacity:.6}',
+    '.wa-or::before,.wa-or::after{content:"";flex:1;height:1px;background:currentColor;opacity:.3}',
     '.wa-msg{min-height:20px;margin-top:10px;font-size:14px;color:#d23b32}',
     '.wa-ok{color:inherit;opacity:.8}',
     '#wa-gate.home{position:fixed;inset:0;z-index:1000;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(48px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom))}',
@@ -75,12 +78,14 @@
     var me = A.me();
     place(!me);
     if (me) {
-      box.innerHTML = '<h3>' + esc(me.id || '내 계정') + '(으)로 로그인됨</h3>'
+      box.innerHTML = '<h3>' + esc(me.name || me.id || '내 계정') + '(으)로 로그인됨</h3>' + (me.g ? '<p>구글 계정으로 로그인했어요.</p>' : '')
         + '<p>랭킹에 내 진도 점수가 올라가요. 공부 기록은 이 기기에 저장돼요.</p>'
         + '<button type="button" class="wa-go wa-2" id="wa-out">로그아웃</button>';
       return;
     }
     box.innerHTML = '<h3>로그인</h3><p>안드로이드 앱에서 쓰던 아이디로도 들어와요. 처음이면 ‘새 계정’을 눌러요.</p>'
+      + '<button type="button" class="wa-gg" id="wa-gg"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>구글로 계속하기</button>'
+      + '<div class="wa-or">또는 아이디로</div>'
       + '<div class="wa-seg"><button type="button" data-wa-m="in" aria-pressed="' + (mode === 'in') + '">로그인</button><button type="button" data-wa-m="up" aria-pressed="' + (mode === 'up') + '">새 계정</button></div>'
       + '<form id="wa-f" autocomplete="on"><label for="wa-id">아이디</label><input id="wa-id" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="영어 소문자·숫자 4~20자">'
       + '<label for="wa-pw">비밀번호</label><input id="wa-pw" name="password" type="password" autocomplete="' + (mode === 'up' ? 'new-password' : 'current-password') + '" placeholder="6자 이상">'
@@ -90,6 +95,7 @@
   box.addEventListener('click', function (e) {
     var m = e.target.closest('[data-wa-m]');
     if (m) { mode = m.getAttribute('data-wa-m'); paint(); return; }
+    if (e.target.closest('#wa-gg')) { var b = e.target.closest('#wa-gg'); b.disabled = true; b.lastChild.textContent = '구글로 가는 중…'; A.google(); return; }
     if (e.target.closest('#wa-out')) { A.logout(); mode = 'in'; refresh(); }
   });
   box.addEventListener('submit', function (e) {
@@ -107,6 +113,18 @@
   });
   if (ha) ha.addEventListener('click', function () { var i = doc.getElementById('wa-id'); if (i) i.focus(); });
   paint();
+  // 구글에서 돌아왔으면 끝날 때까지 기다렸다가 다시 그려요
+  if (A.pending) {
+    var mm = doc.getElementById('wa-msg'); if (mm) { mm.className = 'wa-msg wa-ok'; mm.textContent = '구글로 로그인하는 중…'; }
+    A.pending.then(function () {
+      try { localStorage.removeItem('rank-sent'); } catch (x) {}
+      refresh();
+      try { if (window.__navShow) window.__navShow('home'); } catch (x) {}
+      try { if (window.__rankPush) window.__rankPush(); } catch (x) {}
+    }).catch(function (err) {
+      paint(); var m2 = doc.getElementById('wa-msg'); if (m2) { m2.className = 'wa-msg'; m2.textContent = A.say(err); }
+    });
+  }
 
   // 아이폰 Safari에서 아직 홈 화면에 안 넣었으면 한 번 알려 줘요
   var ua = navigator.userAgent || '';
