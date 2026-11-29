@@ -49,6 +49,8 @@ jobs:
       - name: 파일 이름 정리
         run: |
           cp app/build/outputs/apk/release/app-release.apk studynote-v1.${{ github.run_number }}.apk
+          # 이름이 늘 같은 사본: 옛 앱의 업데이트 화면이 releases/latest/download/studynote.apk 로 바로 받아요
+          cp app/build/outputs/apk/release/app-release.apk studynote.apk
           # 앱이 새 버전을 알아보는 파일 (앱 안에서 바로 업데이트할 때 써요)
           printf '{"code":%s,"name":"1.%s","tag":"v1.%s","apk":"studynote-v1.%s.apk"}\n' \
             ${{ github.run_number }} ${{ github.run_number }} ${{ github.run_number }} ${{ github.run_number }} > version.json
@@ -63,4 +65,5 @@ jobs:
           make_latest: true
           files: |
             studynote-v1.${{ github.run_number }}.apk
+            studynote.apk
             version.json
