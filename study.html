@@ -12173,6 +12173,7 @@ window.__enApply = function (ev) {
   });
   // 휴대폰 뒤로가기: 열린 창 닫기 → 과목에서 홈으로 → 홈이면 false (앱이 처리)
   window.appBack = function () {
+    if (window.__loginGate) return false;   // 로그인 화면은 뒤로가기로 닫히지 않아요 (두 번 누르면 앱이 닫혀요)
     try { if (window.__wnBack && window.__wnBack()) return true; } catch (e) {}
     try { if (!home.hidden && window.__navBack && window.__navBack()) return true; } catch (e) {}
     if (!home.hidden) return false;
@@ -12222,6 +12223,21 @@ window.__enApply = function (ev) {
             doc.getElementById('ha-t').textContent = a.t || '계정';
             doc.getElementById('ha-s').textContent = a.s || '';
             ha.classList.toggle('on', !!a.on);
+            // 로그인해야 쓸 수 있어요: 로그인 전에는 앱 위를 덮고 계정 화면으로 보내요 (웹앱은 따로 막아요)
+            if (!window.__webAcct) {
+              var lg = doc.getElementById('login-gate');
+              if (!a.on && !lg) {
+                lg = doc.createElement('div');
+                lg.id = 'login-gate'; lg.className = 'home login-gate'; lg.setAttribute('role', 'dialog'); lg.setAttribute('aria-modal', 'true');
+                lg.innerHTML = '<section class="glass lg-card"><h2>서진이의 공부노트</h2><p>로그인해야 쓸 수 있어요.<br>계정이 없으면 새로 만들어요. 구글 계정으로도 돼요.</p>'
+                  + '<button type="button" id="lg-go">로그인 · 계정 만들기</button>'
+                  + '<p style="font-size:13px">이 기기에 있던 공부 기록은 로그인하면 계정에 합쳐져요.</p></section>';
+                doc.body.appendChild(lg);
+                doc.getElementById('lg-go').addEventListener('click', function () { try { window.AppBridge.openAccount(); } catch (e) {} });
+              }
+              if (lg) lg.hidden = !!a.on;
+              window.__loginGate = !a.on;
+            }
           } catch (e) {}
         };
         window.__acctPaint();

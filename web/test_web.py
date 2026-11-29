@@ -26,6 +26,10 @@ def fb(route):
             if 'id_token=GOOD' in pb and 'providerId=google.com' in pb:
                 return send(200, {'localId': 'UIDJS', 'idToken': 'IT3', 'refreshToken': 'RT3', 'expiresIn': '3600', 'displayName': '서진 박', 'email': 'sj@gmail.com', 'providerId': 'google.com'})
             return send(400, {'error': {'message': 'INVALID_IDP_RESPONSE'}})
+        if 'accounts:update' in u:
+            if b.get('idToken') != 'IT1': return send(400, {'error': {'message': 'CREDENTIAL_TOO_OLD_LOGIN_AGAIN'}})
+            users['jsfriend@id.example.com'] = (b['password'], 'UIDJS')
+            return send(200, {'localId': 'UIDJS', 'idToken': 'IT9', 'refreshToken': 'RT9', 'expiresIn': '3600'})
         if 'signUp' in u:
             if e in users: return send(400, {'error': {'message': 'EMAIL_EXISTS'}})
             users[e] = (b['password'], 'UIDNEW'); return send(200, {'localId': 'UIDNEW', 'idToken': 'IT2', 'refreshToken': 'RT2', 'expiresIn': '3600'})
@@ -38,6 +42,7 @@ def fb(route):
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/opt/pw-browsers/chromium')
     for dev in ['iPhone 13', None]:
+        users['jsfriend@id.example.com'] = ('secret12', 'UIDJS')
         ctx = b.new_context(**(p.devices[dev] if dev else {'viewport': {'width': 390, 'height': 844}}))
         ctx.route(re.compile(r'https://(identitytoolkit|securetoken)\.googleapis\.com/.*|https://.*firebasedatabase\.app/.*'), fb)
         pg = ctx.new_page(); errs = []
@@ -71,8 +76,24 @@ with sync_playwright() as p:
         pg.reload(); pg.wait_for_timeout(1500)
         pg.click('#bnav [data-nav=acct]'); pg.wait_for_timeout(300)
         ok(pg.is_hidden('#wa-gate') and '로그인됨' in pg.inner_text('#wa-box'), '다시 열어도 로그인 유지 (로그인 화면 안 뜸)')
+        # 비밀번호 변경
+        pg.click('#wa-pw-open'); pg.wait_for_timeout(200)
+        ok(pg.is_visible('#wa-cur') and pg.is_visible('#wa-new2'), '비밀번호 변경 칸 열림')
+        pg.fill('#wa-cur', 'secret12'); pg.fill('#wa-new', 'newpw99'); pg.fill('#wa-new2', 'newpw98'); pg.click('#wa-pgo'); pg.wait_for_timeout(200)
+        ok('서로 달라요' in pg.inner_text('#wa-pmsg'), '새 비밀번호 두 칸이 다르면 안내')
+        pg.fill('#wa-cur', 'wrong00'); pg.fill('#wa-new2', 'newpw99'); pg.click('#wa-pgo'); pg.wait_for_timeout(500)
+        ok('지금 비밀번호가 맞지 않아요' in pg.inner_text('#wa-pmsg') and users['jsfriend@id.example.com'][0] == 'secret12', '지금 비밀번호가 틀리면 안 바뀜')
+        if dev: pg.screenshot(path='/tmp/claude-0/w/t/pw_form.png')
+        pg.fill('#wa-cur', 'secret12'); pg.click('#wa-pgo'); pg.wait_for_timeout(800)
+        ok(users['jsfriend@id.example.com'][0] == 'newpw99' and '바꿨어요' in pg.inner_text('#wa-box'), '비밀번호 바뀜')
+        ok(pg.evaluate("JSON.parse(localStorage.getItem('__web-acct')).rt") == 'RT9' and '로그인됨' in pg.inner_text('#wa-box'), '새 열쇠로 로그인 유지')
+        if dev: pg.screenshot(path='/tmp/claude-0/w/t/pw_done.png')
         pg.click('#wa-out'); pg.wait_for_timeout(200)
         ok(pg.is_visible('#wa-gate #wa-id'), '로그아웃하면 다시 로그인 화면')
+        pg.fill('#wa-id', 'jsfriend'); pg.fill('#wa-pw', 'newpw99'); pg.click('#wa-go'); pg.wait_for_timeout(1500)
+        ok(pg.is_hidden('#wa-gate'), '새 비밀번호로 로그인')
+        pg.click('#bnav [data-nav=acct]'); pg.wait_for_timeout(300)
+        pg.click('#wa-out'); pg.wait_for_timeout(200)
         # 새 계정
         if dev:
             pg.click('[data-wa-m=up]'); pg.fill('#wa-id', 'jsfriend'); pg.fill('#wa-pw', 'abcdef'); pg.click('#wa-go'); pg.wait_for_timeout(400)
@@ -98,6 +119,7 @@ with sync_playwright() as p:
             ok(pg.is_hidden('#wa-gate') and pg.evaluate("location.hash") == '', '구글에서 돌아오면 로그인되고 주소 정리')
             pg.click('#bnav [data-nav=acct]'); pg.wait_for_timeout(300)
             ok('서진 박(으)로 로그인됨' in pg.inner_text('#wa-box') and pg.inner_text('#ha-t') == '서진 박', '구글 이름으로 보임')
+            ok(pg.locator('#wa-pw-open').count() == 0 and '비밀번호가 없어요' in pg.inner_text('#wa-box'), '구글 전용 계정은 비밀번호 변경 대신 안내')
             pg.click('#wa-out'); pg.wait_for_timeout(200)
             pg.goto('about:blank'); pg.goto('http://127.0.0.1:8765/#state=WRONG&id_token=GOOD'); pg.wait_for_timeout(1500)
             ok(pg.is_visible('#wa-gate') and '다시 해' in pg.inner_text('#wa-msg'), '이상한 state는 거절')
