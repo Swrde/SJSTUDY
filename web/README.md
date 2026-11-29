@@ -1,7 +1,7 @@
 # 아이폰 웹앱
 
 study.html이 main에 올라가면 Actions(`pages.yml`)가 이 폴더로 웹앱을 만들어 GitHub Pages에 올려요.
-주소: https://swrde.github.io/hanguksa/
+주소: https://swrde.github.io/SJSTUDY/
 
 - 아이폰: Safari로 주소 열기 → 공유 버튼 → '홈 화면에 추가'
 - 로그인·랭킹은 안드로이드 앱과 같은 Firebase(같은 아이디, 같은 랭킹)
