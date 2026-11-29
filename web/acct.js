@@ -19,15 +19,25 @@
     '.wa .wa-go:disabled{opacity:.5}',
     '.wa-msg{min-height:20px;margin-top:10px;font-size:14px;color:#d23b32}',
     '.wa-ok{color:inherit;opacity:.8}',
-    '#wa-gate{position:fixed;inset:0;z-index:1000;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(48px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom));background:#F2F2F7;color:#000;font-family:var(--sans,-apple-system,system-ui,sans-serif)}',
+    '#wa-gate.home{position:fixed;inset:0;z-index:1000;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(48px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom))}',
     '#wa-gate[hidden]{display:none}',
-    '#wa-gate .wa-gh{max-width:440px;margin:0 auto 8px;text-align:center}',
-    '#wa-gate .wa-gh img{width:76px;height:76px;border-radius:18px;box-shadow:0 6px 18px rgba(0,0,0,.12)}',
-    '#wa-gate .wa-gh h2{margin:14px 0 4px;font-size:26px}',
-    '#wa-gate .wa-gh p{margin:0;font-size:15px;opacity:.7}',
-    '#wa-gate .wa{max-width:440px;margin:20px auto 0;border-radius:20px;background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.06)}',
-    '@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) #wa-gate{background:#06070D;color:#fff}:root:not([data-theme="light"]) #wa-gate .wa{background:#1C1C22}}',
-    ':root[data-theme="dark"] #wa-gate{background:#06070D;color:#fff}:root[data-theme="dark"] #wa-gate .wa{background:#1C1C22}',
+    '#wa-gate::before,#wa-gate::after{content:"";position:fixed;z-index:-1;border-radius:50%;filter:blur(40px);opacity:.55;pointer-events:none}',
+    '#wa-gate::before{width:220px;height:220px;left:-40px;top:22%;background:var(--r-ks)}',
+    '#wa-gate::after{width:200px;height:200px;right:-50px;top:58%;background:var(--r-en)}',
+    '#wa-gate .wa-gh{position:relative;max-width:440px;margin:0 auto 8px;text-align:center}',
+    '#wa-gate .wa-gh img{width:76px;height:76px;border-radius:20px;box-shadow:inset 0 1px 0 var(--g-spec),0 10px 28px rgba(0,0,0,.25)}',
+    '#wa-gate .wa-gh h2{margin:14px 0 4px;font-size:28px;letter-spacing:-.02em;color:var(--h-ink)}',
+    '#wa-gate .wa-gh p{margin:0;font-size:15px;color:var(--h-soft)}',
+    '#wa-gate .wa{position:relative;max-width:440px;margin:22px auto 0;padding:20px;border-radius:28px;-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%)}',
+    '#wa-gate .wa h3{color:var(--h-ink)}',
+    '#wa-gate .wa p{color:var(--h-soft);opacity:1}',
+    '#wa-gate .wa-seg{padding:3px;gap:0;border-radius:13px;background:var(--h-track)}',
+    '#wa-gate .wa-seg button{min-height:36px;border-radius:10px;background:transparent;color:var(--h-ink)}',
+    '#wa-gate .wa-seg button[aria-pressed="true"]{background:var(--h-seg-on);color:var(--h-ink);box-shadow:var(--h-seg-sh)}',
+    '#wa-gate .wa label{color:var(--h-soft)}',
+    '#wa-gate .wa input{border:0;background:var(--h-fill);box-shadow:inset 0 0 0 1px var(--h-fill-rim);color:var(--h-ink);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%)}',
+    '#wa-gate .wa input:focus{outline:none;box-shadow:inset 0 0 0 2px var(--r-ks)}',
+    '#wa-gate .wa .wa-go{border-radius:14px;background:linear-gradient(180deg,rgba(125,122,255,.95),rgba(94,92,230,.95));box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 20px rgba(94,92,230,.35)}',
     'body.wa-locked{overflow:hidden}',
     'body.wa-locked .wa-ios{top:calc(12px + env(safe-area-inset-top));bottom:auto}',
     '.wa-ios{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:1001;padding:14px 44px 14px 16px;border-radius:16px;background:rgba(30,32,40,.94);color:#fff;font-size:14px;line-height:1.5;box-shadow:0 8px 24px rgba(0,0,0,.25)}',
@@ -43,7 +53,7 @@
   var mode = 'in';
   // 로그인해야 쓸 수 있어요: 로그인 전에는 앱 위를 이 화면이 덮어요
   var gate = doc.createElement('div');
-  gate.id = 'wa-gate'; gate.setAttribute('role', 'dialog'); gate.setAttribute('aria-modal', 'true'); gate.setAttribute('aria-labelledby', 'wa-gt');
+  gate.id = 'wa-gate'; gate.className = 'home'; gate.setAttribute('role', 'dialog'); gate.setAttribute('aria-modal', 'true'); gate.setAttribute('aria-labelledby', 'wa-gt');
   gate.innerHTML = '<div class="wa-gh"><img src="icons/icon-180.png" alt=""><h2 id="wa-gt">서진이의 공부노트</h2><p>로그인하면 바로 공부를 시작해요</p></div>';
   doc.body.appendChild(gate);
   function place(locked) {
