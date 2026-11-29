@@ -65,6 +65,8 @@
     TOO_MANY_ATTEMPTS_TRY_LATER: '너무 여러 번 시도했어요. 잠시 뒤에 다시 해 주세요', USER_DISABLED: '사용이 멈춘 계정이에요',
     G_CANCEL: '구글 로그인을 취소했어요', G_STATE: '구글 로그인을 다시 해 주세요', INVALID_IDP_RESPONSE: '구글 로그인 정보를 확인하지 못했어요',
     G_SETUP: '구글 로그인 설정이 아직 안 됐어요 (redirect_uri)',
+    WRONG_CURRENT: '지금 비밀번호가 맞지 않아요', NO_ID: '구글로 만든 계정은 비밀번호가 없어요', PW_SAME: '지금과 다른 비밀번호를 넣어 주세요', PW_DIFF: '새 비밀번호가 서로 달라요',
+    CREDENTIAL_TOO_OLD_LOGIN_AGAIN: '보안을 위해 로그아웃한 뒤 다시 로그인해서 해 주세요',
     OPERATION_NOT_ALLOWED: '서버에서 이 로그인 방법이 꺼져 있어요', BAD_KEY: '서버 열쇠가 맞지 않아요'
   };
 
@@ -90,6 +92,19 @@
       if (String(pw || '').length < 6) throw Err('WEAK_PASSWORD');
       var r = await post('signUp', { email: i + DOM, password: pw, returnSecureToken: true });
       return save(r, i);
+    },
+    // 비밀번호 바꾸기: 지금 비밀번호로 다시 로그인해 확인한 뒤 그 새 열쇠로 바꿔요 (CREDENTIAL_TOO_OLD 안 남)
+    changePw: async function (cur, next) {
+      var a = load(); if (!a || !a.uid || !a.lid) throw Err('NO_ID');
+      if (String(next || '').length < 6) throw Err('WEAK_PASSWORD');
+      var s;
+      try { s = await post('signInWithPassword', { email: a.lid + DOM, password: cur, returnSecureToken: true }); }
+      catch (e) { if (e.code === 'INVALID_LOGIN_CREDENTIALS' || e.code === 'INVALID_PASSWORD') throw Err('WRONG_CURRENT'); throw e; }
+      if (s.localId !== a.uid) throw Err('WRONG_CURRENT');
+      var r = await post('update', { idToken: s.idToken, password: next, returnSecureToken: true });
+      if (!r || !r.idToken) r = s;
+      a.it = r.idToken; a.rt = r.refreshToken || s.refreshToken || a.rt; a.exp = Date.now() + (+r.expiresIn || 3600) * 1000;
+      store(a); return a;
     },
     logout: function () { store(null); try { localStorage.removeItem('rank-sent'); } catch (e) {} }
   };

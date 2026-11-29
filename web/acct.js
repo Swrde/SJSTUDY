@@ -1,5 +1,5 @@
 (function () {
-  /* 아이폰 웹앱판 계정 화면: 아이디로 로그인·새 계정·로그아웃, 그리고 '홈 화면에 추가' 안내 */
+  /* 아이폰 웹앱판 계정 화면: 아이디로 로그인·새 계정·비밀번호 변경·로그아웃, 그리고 '홈 화면에 추가' 안내 */
   var doc = document, A = window.__webAcct;
   if (!A) return;
   var hs = doc.getElementById('home-set'); if (hs) hs.hidden = true;   // 잠금화면 설정은 안드로이드 앱에만
@@ -53,7 +53,7 @@
   box.className = 'glass wa'; box.id = 'wa-box';
   if (ha && ha.parentNode) ha.parentNode.insertBefore(box, ha.nextSibling);
   else { var v = doc.getElementById('v-acct'); if (v) v.appendChild(box); }
-  var mode = 'in';
+  var mode = 'in', pwOpen = false, pwDone = false;
   // 로그인해야 쓸 수 있어요: 로그인 전에는 앱 위를 이 화면이 덮어요
   var gate = doc.createElement('div');
   gate.id = 'wa-gate'; gate.className = 'home'; gate.setAttribute('role', 'dialog'); gate.setAttribute('aria-modal', 'true'); gate.setAttribute('aria-labelledby', 'wa-gt');
@@ -80,6 +80,17 @@
     if (me) {
       box.innerHTML = '<h3>' + esc(me.name || me.id || '내 계정') + '(으)로 로그인됨</h3>' + (me.g ? '<p>구글 계정으로 로그인했어요.</p>' : '')
         + '<p>랭킹에 내 진도 점수가 올라가요. 공부 기록은 이 기기에 저장돼요.</p>'
+        + (me.id ? (pwOpen
+          ? '<form id="wa-pf" autocomplete="on"><h3>비밀번호 변경</h3><input type="text" name="username" autocomplete="username" value="' + esc(me.id) + '" hidden>'
+            + '<label for="wa-cur">지금 비밀번호</label><input id="wa-cur" type="password" autocomplete="current-password">'
+            + '<label for="wa-new">새 비밀번호</label><input id="wa-new" type="password" autocomplete="new-password" placeholder="6자 이상">'
+            + '<label for="wa-new2">새 비밀번호 한 번 더</label><input id="wa-new2" type="password" autocomplete="new-password">'
+            + '<button type="submit" class="wa-go" id="wa-pgo">비밀번호 바꾸기</button>'
+            + '<button type="button" class="wa-go wa-2" id="wa-pno">취소</button>'
+            + '<div class="wa-msg" id="wa-pmsg" role="status"></div>'
+            + '<p style="margin-top:6px">바꾸면 다른 기기(안드로이드 앱 등)는 로그인이 풀려요. 새 비밀번호로 다시 들어오면 돼요.</p></form>'
+          : '<button type="button" class="wa-go wa-2" id="wa-pw-open">비밀번호 변경</button>' + (pwDone ? '<div class="wa-msg wa-ok" role="status">비밀번호를 바꿨어요</div>' : ''))
+          : '<p>구글로 만든 계정은 비밀번호가 없어요. 비밀번호는 구글 계정에서 관리해요.</p>')
         + '<button type="button" class="wa-go wa-2" id="wa-out">로그아웃</button>';
       return;
     }
@@ -96,10 +107,25 @@
     var m = e.target.closest('[data-wa-m]');
     if (m) { mode = m.getAttribute('data-wa-m'); paint(); return; }
     if (e.target.closest('#wa-gg')) { var b = e.target.closest('#wa-gg'); b.disabled = true; b.lastChild.textContent = '구글로 가는 중…'; A.google(); return; }
-    if (e.target.closest('#wa-out')) { A.logout(); mode = 'in'; refresh(); }
+    if (e.target.closest('#wa-pw-open')) { pwOpen = true; pwDone = false; paint(); var c = doc.getElementById('wa-cur'); if (c) c.focus(); return; }
+    if (e.target.closest('#wa-pno')) { pwOpen = false; paint(); return; }
+    if (e.target.closest('#wa-out')) { A.logout(); mode = 'in'; pwOpen = pwDone = false; refresh(); }
   });
   box.addEventListener('submit', function (e) {
     e.preventDefault();
+    if (e.target.id === 'wa-pf') {
+      var cur = doc.getElementById('wa-cur').value, nw = doc.getElementById('wa-new').value, nw2 = doc.getElementById('wa-new2').value;
+      var pg = doc.getElementById('wa-pgo'), pm = doc.getElementById('wa-pmsg');
+      var bad = function (c) { pm.className = 'wa-msg'; pm.textContent = A.say({ code: c }); };
+      if (!cur) { pm.className = 'wa-msg'; pm.textContent = '지금 비밀번호를 넣어 주세요'; return; }
+      if (nw.length < 6) return bad('WEAK_PASSWORD');
+      if (nw !== nw2) return bad('PW_DIFF');
+      if (nw === cur) return bad('PW_SAME');
+      pg.disabled = true; pm.className = 'wa-msg wa-ok'; pm.textContent = '비밀번호를 바꾸는 중…';
+      A.changePw(cur, nw).then(function () { pwOpen = false; pwDone = true; paint(); })
+        .catch(function (err) { pg.disabled = false; pm.className = 'wa-msg'; pm.textContent = A.say(err); });
+      return;
+    }
     var id = doc.getElementById('wa-id').value, pw = doc.getElementById('wa-pw').value, go = doc.getElementById('wa-go'), msg = doc.getElementById('wa-msg');
     go.disabled = true; msg.className = 'wa-msg wa-ok'; msg.textContent = mode === 'up' ? '계정을 만드는 중…' : '로그인하는 중…';
     (mode === 'up' ? A.signUp(id, pw) : A.signIn(id, pw)).then(function () {
