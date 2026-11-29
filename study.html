@@ -983,6 +983,15 @@ button.hw:active { transform: scale(.98); }
 
 
 .wn .hq-msg button { margin-top: 4px; }
+/* 옛 앱: 업데이트해야 쓸 수 있어요 */
+.upd-gate { z-index: 400; display: flex; align-items: center; justify-content: center; padding: 24px 16px; box-sizing: border-box; }
+.upd-gate .ug-card { width: 100%; max-width: 420px; padding: 22px 20px; display: flex; flex-direction: column; gap: 12px; color: var(--h-ink); }
+.upd-gate h2 { margin: 0; font-size: 22px; font-weight: 700; }
+.upd-gate p { margin: 0; font-size: 15px; line-height: 1.55; color: var(--h-soft); word-break: keep-all; }
+.upd-gate ol { margin: 0; padding-left: 20px; font-size: 15px; line-height: 1.6; word-break: keep-all; }
+.upd-gate b { color: var(--h-ink); }
+.upd-gate .ug-tip { padding: 12px 14px; border-radius: 14px; background: rgba(255, 159, 10, .16); font-size: 14px; }
+.upd-gate button { min-height: 50px; border: 0; border-radius: 14px; background: rgba(94, 92, 230, .92); color: #fff; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; }
 /* 시험 D-day */
 .wn .dd-row { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; align-items: center; padding: 4px 0; }
 .wn .dd-row + .dd-row { border-top: .5px solid var(--h-rule); padding-top: 12px; }
@@ -12295,6 +12304,22 @@ window.__enApply = function (ev) {
   function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   var NAME = { ks: '한국사2', sa: '통합사회2', en: '영어 단어' };
 
+  // ── 옛 안드로이드 앱이면 화면을 막고 업데이트 안내 (새 앱에만 있는 다리 qstatAdd로 구별) ──
+  var OLD_APP = !!(B && typeof B.storeGet === 'function' && typeof B.qstatAdd !== 'function');
+  if (OLD_APP) {
+    var g = doc.createElement('div');
+    g.className = 'home upd-gate'; g.id = 'upd-gate'; g.setAttribute('role', 'dialog'); g.setAttribute('aria-modal', 'true');
+    g.innerHTML = '<section class="glass ug-card"><h2>앱을 업데이트해 주세요</h2><p>새 버전으로 바꿔야 계속 쓸 수 있어요. 공부 기록은 그대로 남아요.</p>' +
+      '<ol><li>아래 <b>설정 열기</b>를 눌러요.</li><li>맨 아래 <b>새 버전 받기</b>를 눌러요.</li><li>설치가 끝나면 앱을 다시 열어요.</li></ol>' +
+      '<p class="ug-tip"><b>삼성 폰이면 먼저</b>: 휴대폰 설정 → 보안 및 개인정보 보호 → <b>자동 차단</b>을 꺼 주세요. 켜져 있으면 업데이트가 막혀요. ' +
+      '\'이 출처 허용\'이 나오면 허용을 눌러요.</p>' +
+      (typeof B.openLockSettings === 'function' ? '<button type="button" id="ug-go">설정 열기</button>' : '') +
+      '<p>설정에 \'새 버전 받기\'가 없으면 github.com/Swrde/SJSTUDY/releases 에서 새 APK를 받아 설치해요.</p></section>';
+    doc.body.appendChild(g);
+    var go = doc.getElementById('ug-go');
+    if (go) go.addEventListener('click', function () { try { B.openLockSettings(); } catch (e) {} });
+  }
+
   // ── 많이 틀린 문제: 푼 결과 모으기 ──
   // 한 사람이 한 문제를 '처음' 풀었을 때만 셉니다 (qs-seen, 기기끼리 이어짐). 같은 문제를 여러 번 풀어도 한 번만.
   // 서버에는 문제마다 {n: 푼 사람, w: 틀린 사람} 숫자만 가요. 누가 풀었는지는 안 가요.
@@ -12671,6 +12696,7 @@ window.__enApply = function (ev) {
   function close() { wn.hidden = true; run = null; if (window.__homePaint) window.__homePaint(); }
   wn.querySelector('[data-wn-close]').addEventListener('click', close);
   window.__wnBack = function () {
+    if (OLD_APP) return true;   // 업데이트 화면은 뒤로가기로 닫히지 않아요
     if (!dd.hidden) { ddClose(); return true; }
     if (wn.hidden) return false;
     if (run) { result(); return true; }
