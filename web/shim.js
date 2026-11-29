@@ -135,6 +135,33 @@
         done({ error: c === 'NETWORK' ? 'network' : c === 'PERMISSION_DENIED' ? 'rules' : LOGOUT[c] ? 'login' : 'server' });
       });
     },
+    // 많이 틀린 문제: 문제마다 {n: 푼 사람, w: 틀린 사람} 숫자만 서버 더하기로 (누가 풀었는지는 안 보내요)
+    qstatAdd: function (json) {
+      function done(ok) { try { W.__qsSent && W.__qsSent(ok); } catch (e) {} }
+      var m = null; try { m = JSON.parse(json || '{}'); } catch (e) {}
+      var up = {};
+      Object.keys(m || {}).forEach(function (k) {
+        var v = m[k]; if (!/^(ks|sa|ox|en)\/[A-Za-z0-9_-]{1,40}$/.test(k) || !Array.isArray(v)) return;
+        var n = Math.max(0, Math.min(20, Math.floor(+v[0] || 0))), w = Math.max(0, Math.min(n, Math.floor(+v[1] || 0)));
+        if (n) up[k + '/n'] = { '.sv': { increment: n } };
+        if (w) up[k + '/w'] = { '.sv': { increment: w } };
+      });
+      if (!Object.keys(up).length) { done(true); return; }
+      if (!load()) { done(false); return; }
+      token().then(function (a) {
+        return call(DB + '/qstat.json?auth=' + encodeURIComponent(a.it), { method: 'PATCH', body: JSON.stringify(up) });
+      }).then(function () { done(true); }, function () { done(false); });
+    },
+    qstatLoad: function () {
+      function done(m) { try { W.__qsGot && W.__qsGot(m); } catch (e) {} }
+      if (!load()) { done({ error: 'login' }); return; }
+      token().then(function (a) {
+        return call(DB + '/qstat.json?auth=' + encodeURIComponent(a.it), { method: 'GET' }).then(function (list) { done({ ok: true, list: list || {} }); });
+      }).catch(function (e) {
+        var c = e && e.code;
+        done({ error: c === 'NETWORK' ? 'network' : c === 'PERMISSION_DENIED' ? 'rules' : LOGOUT[c] ? 'login' : 'server' });
+      });
+    },
     // 계정 칸 (홈의 계정 줄과 계정 화면): 아래 web_acct.js가 그려요
     openAccount: function () { try { W.__navShow && W.__navShow('acct'); } catch (e) {} },
     accountLine: function () {

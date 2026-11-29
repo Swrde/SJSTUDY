@@ -968,6 +968,20 @@ button.hw:active { transform: scale(.98); }
 .wn-run .card { padding: 16px; }
 .wn-run .qask { margin: 10px 0 0; font-size: 14px; color: var(--ink-soft); font-weight: 600; }
 .wn-run .wn-lines { margin: 10px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: 15px; line-height: 1.5; }
+/* 많이 틀린 문제 */
+.hwid .home-hq { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 12px; }
+.hwid .home-hq .hw-i { flex: none; }
+.hwid .home-hq .hw-x { flex: 1 1 auto; min-width: 0; }
+.hwid .home-hq .hw-s { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hwid .home-hq .hgo { flex: none; }
+.wn .hq-rate { display: inline-block; padding: 1px 8px; border-radius: 999px; background: rgba(255, 69, 58, .16); color: #D70015; font-weight: 700; font-variant-numeric: tabular-nums; }
+[data-theme="dark"] .wn .hq-rate { color: #FF6961; }
+@media (prefers-color-scheme: dark) {
+:root:not([data-theme="light"]) .wn .hq-rate { color: #FF6961; }
+}
+
+
+.wn .hq-msg button { margin-top: 4px; }
 /* 시험 D-day */
 .wn .dd-row { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; align-items: center; padding: 4px 0; }
 .wn .dd-row + .dd-row { border-top: .5px solid var(--h-rule); padding-top: 12px; }
@@ -5884,7 +5898,8 @@ button.hw:active { transform: scale(.98); }
 <div class="home-in">
 <header class="home-h"><p class="home-d" id="home-d"></p><h2 class="home-t" id="home-t">서진이의 공부노트</h2></header>
 <section class="htoday" aria-labelledby="htoday-t"><h3 class="htoday-t" id="htoday-t">오늘 할 일</h3><div class="hwid"><button type="button" class="glass hw home-wn" id="home-wn"><span class="hw-i"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10a2 2 0 0 1 2 2v14l-3-2-3 2-3-2-3 2V6a2 2 0 0 1 2-2z"/><path d="M9.5 9.5l5 5M14.5 9.5l-5 5"/></svg></span><span class="hw-x"><span class="hw-t">오답 노트</span><span class="hw-s" id="hwn-s">틀린 문제를 모아 다시 풀어요</span></span></button>
-<button type="button" class="glass hw home-dd" id="home-dd"><span class="hw-i"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg></span><span class="hw-x"><span class="hw-t" id="hdd-t">시험 D-day</span><span class="hw-s" id="hdd-s">날짜를 정하면 하루 분량을 알려 줘요</span></span></button></div></section>
+<button type="button" class="glass hw home-dd" id="home-dd"><span class="hw-i"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg></span><span class="hw-x"><span class="hw-t" id="hdd-t">시험 D-day</span><span class="hw-s" id="hdd-s">날짜를 정하면 하루 분량을 알려 줘요</span></span></button>
+<button type="button" class="glass hw home-hq" id="home-hq"><span class="hw-i"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><circle cx="16.5" cy="9" r="2.6"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M14 14.2a4.6 4.6 0 0 1 6.5 4.3"/></svg></span><span class="hw-x"><span class="hw-t">많이 틀린 문제</span><span class="hw-s" id="hhq-s">친구들이 많이 틀린 문제를 모아 풀어요</span></span><span class="hgo"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9.5 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button></div></section>
 <section class="glass hring" aria-labelledby="hring-t"><h3 id="hring-t">시험 범위 진도</h3>
 <div class="hring-in"><svg class="rings" id="rings" viewBox="0 0 112 112" role="img" aria-label="과목별 진도"><circle class="tr rk" cx="56" cy="56" r="49"/><circle class="ar rk" id="ar-ks" cx="56" cy="56" r="49" stroke-dasharray="0 400" transform="rotate(-90 56 56)" style="opacity:0"/><circle class="tr rs" cx="56" cy="56" r="36"/><circle class="ar rs" id="ar-sa" cx="56" cy="56" r="36" stroke-dasharray="0 400" transform="rotate(-90 56 56)" style="opacity:0"/><circle class="tr re" cx="56" cy="56" r="23"/><circle class="ar re" id="ar-en" cx="56" cy="56" r="23" stroke-dasharray="0 400" transform="rotate(-90 56 56)" style="opacity:0"/></svg><div class="rleg"><div class="rl" data-k="ks"><span class="rl-n">한국사2</span><span class="rl-v"><b id="rv-ks">0</b><small id="ru-ks"></small></span></div><div class="rl" data-k="sa"><span class="rl-n">통합사회2</span><span class="rl-v"><b id="rv-sa">0</b><small id="ru-sa"></small></span></div><div class="rl" data-k="en"><span class="rl-n">영어 단어</span><span class="rl-v"><b id="rv-en">0</b><small id="ru-en"></small></span></div></div></div></section>
 <button type="button" class="cont" id="home-cont" hidden><span class="cont-x"><span class="cont-l">이어서 하기</span><span class="cont-s" id="home-cont-s"></span><span class="cont-n">마지막으로 보던 곳부터</span></span><span class="cont-go"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M8.5 5v14l11-7z" fill="currentColor"/></svg></span></button>
@@ -7028,6 +7043,7 @@ window.__tbPinch = function (o) {
     var q = run.list[run.i]; if (run.p !== null) return;
     run.p = k;
     var w = get('ks-uq-wrong', []), ok = get('ks-uq-ok', []);
+    try { var Q = window.__qs || (window.parent !== window ? window.parent.__qs : null); if (Q && w.indexOf(q.id) < 0) Q('ks', q.id, k === q.a); } catch (e) {}   // 많이 틀린 문제 모으기 (원래 틀린 문제는 빼고)
     if (k === q.a) { run.ok++; w = w.filter(function (id) { return id !== q.id; }); if (ok.indexOf(q.id) < 0) ok.push(q.id); }
     else { run.bad++; run.wrong.push(q); if (w.indexOf(q.id) < 0) w.push(q.id); ok = ok.filter(function (id) { return id !== q.id; }); }
     put('ks-uq-wrong', w); put('ks-uq-ok', ok);
@@ -8216,6 +8232,7 @@ window.__tbPinch = function (o) {
       else if (k === i) { b.classList.add('bad'); b.insertAdjacentHTML('beforeend', '<span class="lb">내 답</span>'); }
     });
     var w = LS.get('sa-ox-wrong', []);
+    try { var Q = window.__qs || (window.parent !== window ? window.parent.__qs : null); if (Q && w.indexOf(q.id) < 0) Q('ox', q.id, right); } catch (e) {}   // 많이 틀린 문제 모으기 (원래 틀린 문제는 빼고)
     if (right) { run.ok++; w = w.filter(function (id) { return id !== q.id; }); }
     else { run.bad++; run.wrong.push(q); if (w.indexOf(q.id) < 0) w.push(q.id); }
     LS.set('sa-ox-wrong', w);
@@ -8323,6 +8340,7 @@ window.__tbPinch = function (o) {
       else if (k === i) { b.classList.add('bad'); b.insertAdjacentHTML('beforeend', list ? '<span class="lb"><span>내 답</span></span>' : '<span class="lb">내 답</span>'); }
     });
     var w = LS.get('sa-uq-wrong', []), okl = LS.get('sa-uq-ok', []);
+    try { var Q = window.__qs || (window.parent !== window ? window.parent.__qs : null); if (Q && w.indexOf(q.id) < 0) Q('sa', q.id, right); } catch (e) {}   // 많이 틀린 문제 모으기 (원래 틀린 문제는 빼고)
     if (right) { uqRun.ok++; w = w.filter(function (id) { return id !== q.id; }); if (okl.indexOf(q.id) < 0) okl.push(q.id); }
     else { uqRun.bad++; uqRun.wrong.push(q); if (w.indexOf(q.id) < 0) w.push(q.id); okl = okl.filter(function (id) { return id !== q.id; }); }
     LS.set('sa-uq-wrong', w); LS.set('sa-uq-ok', okl);
@@ -11313,6 +11331,7 @@ function startQuiz(items) {
 }
 
 function recordWord(w, ok) {
+  try { var Q = window.__qs || (window.parent !== window ? window.parent.__qs : null); if (Q && !wrongSet.has(w.id)) Q('en', w.id, ok); } catch (e) {}   // 많이 틀린 문제 모으기 (원래 틀린 단어는 빼고)
   if (ok && quiz.noCount) {
     wrongSet.delete(w.id);
   } else if (ok) {
@@ -12275,6 +12294,54 @@ window.__enApply = function (ev) {
   function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   var NAME = { ks: '한국사2', sa: '통합사회2', en: '영어 단어' };
 
+  // ── 많이 틀린 문제: 푼 결과 모으기 ──
+  // 한 사람이 한 문제를 '처음' 풀었을 때만 셉니다 (qs-seen, 기기끼리 이어짐). 같은 문제를 여러 번 풀어도 한 번만.
+  // 서버에는 문제마다 {n: 푼 사람, w: 틀린 사람} 숫자만 가요. 누가 풀었는지는 안 가요.
+  // 보낼 것은 __qs-q (이 기기에만), 보내는 중인 것은 __qs-fly 에 둬요.
+  var QS_SRC = { ks: 1, sa: 1, ox: 1, en: 1 }, qsTm = null, qsBusy = false;
+  function qsCan(fn) { return inApp(fn || 'qstatAdd'); }
+  function qsMerge(into, add) {
+    Object.keys(add || {}).forEach(function (k) {
+      var a = add[k], b = into[k] || [0, 0];
+      if (!Array.isArray(a)) return;
+      into[k] = [Math.min(20, (+b[0] || 0) + (+a[0] || 0)), Math.min(20, (+b[1] || 0) + (+a[1] || 0))];
+    });
+    return into;
+  }
+  function qsFlush() {
+    clearTimeout(qsTm); qsTm = null;
+    if (qsBusy || !qsCan()) return;
+    var q = get('__qs-q', {});
+    if (!q || typeof q !== 'object' || !Object.keys(q).length) return;
+    var keys = Object.keys(q).slice(0, 300), part = {}, rest = {};
+    Object.keys(q).forEach(function (k) { if (keys.indexOf(k) >= 0) part[k] = q[k]; else rest[k] = q[k]; });
+    put('__qs-fly', part); put('__qs-q', rest); qsBusy = true;
+    try { B.qstatAdd(JSON.stringify(part)); } catch (e) { window.__qsSent(false); }
+  }
+  window.__qsSent = function (ok) {
+    var f = get('__qs-fly', {});
+    if (!ok) put('__qs-q', qsMerge(get('__qs-q', {}), f));
+    put('__qs-fly', {}); qsBusy = false;
+    if (ok && Object.keys(get('__qs-q', {})).length) qsSoon(800);
+  };
+  function qsSoon(ms) { clearTimeout(qsTm); qsTm = setTimeout(qsFlush, ms || 5000); }
+  /** 퀴즈가 문제를 채점할 때마다 불러요: src = ks(한국사 단원)·sa(통사 단원)·ox(통사 OX)·en(영어 단어) */
+  window.__qs = function (src, id, ok) {
+    if (!QS_SRC[src] || id == null || !/^[A-Za-z0-9_-]{1,40}$/.test(String(id))) return;
+    var key = src + '/' + id, seen = get('qs-seen', {});
+    if (!seen || typeof seen !== 'object' || Array.isArray(seen)) seen = {};
+    if (seen[key]) return;
+    seen[key] = 1; put('qs-seen', seen);
+    var q = get('__qs-q', {}); if (!q || typeof q !== 'object' || Array.isArray(q)) q = {};
+    if (Object.keys(q).length >= 3000) return;
+    var one = {}; one[key] = [1, ok ? 0 : 1];
+    put('__qs-q', qsMerge(q, one)); qsSoon();
+  };
+  // 지난번에 보내다 끊긴 것은 다시 보낼 목록으로
+  (function () { var f = get('__qs-fly', {}); if (f && typeof f === 'object' && Object.keys(f).length) { put('__qs-q', qsMerge(get('__qs-q', {}), f)); put('__qs-fly', {}); } })();
+  setTimeout(qsFlush, 3000);
+  doc.addEventListener('visibilitychange', function () { if (doc.visibilityState === 'hidden') qsFlush(); });
+
   // ── 데이터 (처음 열 때 한 번 읽어요) ──
   var D = null;
   function data() {
@@ -12367,10 +12434,84 @@ window.__enApply = function (ev) {
     return out.slice(0, 4);
   }
 
+  // ── 많이 틀린 문제: 서버 숫자 받기 ──
+  var HQ_MIN = 3, HQ_TOP = 40, hq = { st: 'idle', list: null, err: '', t: 0 };
+  function hqLoad() {
+    if (!qsCan('qstatLoad')) { hq.st = 'err'; hq.err = B ? 'old' : 'web'; return; }
+    hq.st = 'wait';
+    try { B.qstatLoad(); } catch (e) { hq.st = 'err'; hq.err = 'server'; }
+  }
+  window.__qsGot = function (raw) {
+    var m = null; try { m = typeof raw === 'string' ? JSON.parse(raw) : raw; } catch (e) {}
+    if (m && m.ok) { hq.st = 'ok'; hq.list = m.list && typeof m.list === 'object' ? m.list : {}; hq.t = Date.now(); put('__qs-cache', hq.list); }
+    else { hq.st = 'err'; hq.err = (m && m.error) || 'server'; if (!hq.list) { var c = get('__qs-cache', null); if (c && typeof c === 'object') hq.list = c; } }
+    if (mode === 'hard' && !run && !wn.hidden) renderList();
+  };
+  function hqItems(s) {
+    var d = data(), L = hq.list || {}, out = [];
+    function take(src, by, mk) {
+      var g = L[src]; if (!g || typeof g !== 'object') return;
+      Object.keys(g).forEach(function (id) {
+        var v = g[id], n = v && +v.n || 0, w = v && +v.w || 0, q = by[id];
+        if (!q || n < HQ_MIN || w <= 0) return;
+        w = Math.min(w, n);
+        var it = mk(q); it.hn = n; it.hw = w; it.hr = w / n; out.push(it);
+      });
+    }
+    if (s === 'ks') take('ks', d.ksById, function (q) { return uqItem(q, 'ksuq', d.ks); });
+    if (s === 'sa') { take('sa', d.saById, function (q) { return uqItem(q, 'sauq', d.sa); }); take('ox', d.oxById, oxItem); }
+    if (s === 'en') take('en', d.enById, enItem);
+    out.sort(function (a, b) { return b.hr - a.hr || b.hw - a.hw; });
+    return out.filter(function (it) { return it.hr >= 0.3; }).slice(0, HQ_TOP);
+  }
+  var HQ_ERR = { login: '로그인하면 친구들이 많이 틀린 문제를 볼 수 있어요.', rules: '서버가 아직 막혀 있어요. Firebase 규칙에 qstat을 추가해야 해요.',
+    network: '인터넷 연결을 확인해 주세요.', server: '서버에서 받지 못했어요. 잠시 뒤에 다시 해 주세요.',
+    old: '앱을 새 버전으로 업데이트하면 볼 수 있어요.', web: '휴대폰 앱이나 아이폰 웹앱에서 로그인하면 볼 수 있어요.' };
+  function renderHard() {
+    var h = '<div class="wn-tabs" role="group" aria-label="과목">';
+    ['ks', 'sa', 'en'].forEach(function (k) {
+      h += '<button type="button" data-wn-tab="' + k + '" aria-pressed="' + (k === cur) + '">' + NAME[k] + (hq.list ? ' <small>' + hqItems(k).length + '</small>' : '') + '</button>';
+    });
+    h += '</div>';
+    if (!hq.list) {
+      h += '<section class="glass wn-card hq-msg" data-k="' + cur + '"><h3>' + (hq.st === 'wait' ? '불러오는 중…' : '많이 틀린 문제') + '</h3>' +
+        (hq.st === 'err' ? '<p class="wn-lead" data-hq-err="' + esc(hq.err) + '">' + esc(HQ_ERR[hq.err] || HQ_ERR.server) + '</p>' +
+          (hq.err === 'login' && inApp('openAccount') ? '<div class="wn-btns"><button type="button" class="wn-go" data-hq-login>로그인하기</button></div>' : '') +
+          (hq.err !== 'old' && hq.err !== 'web' && hq.err !== 'login' ? '<div class="wn-btns"><button type="button" class="wn-go alt" data-hq-re>다시 받기</button></div>' : '') : '') +
+        '</section>';
+      box.innerHTML = h; return;
+    }
+    var list = hqItems(cur);
+    h += '<section class="glass wn-card" data-k="' + cur + '">';
+    if (list.length) {
+      h += '<h3>' + NAME[cur] + ' 많이 틀린 문제 ' + list.length + '개</h3><p class="wn-lead">친구들이 처음 풀 때 많이 틀린 순서예요. 틀리면 내 오답 노트에 들어가요.</p><div class="wn-btns">';
+      if (list.length > 20) h += '<button type="button" class="wn-go" data-wn-run="20">20문제 풀기</button><button type="button" class="wn-go alt" data-wn-run="all">다 풀기</button>';
+      else h += '<button type="button" class="wn-go" data-wn-run="all">이 문제들 풀어 보기</button>';
+      h += '</div>';
+    } else {
+      h += '<h3>' + NAME[cur] + '</h3><p class="wn-lead">아직 모인 기록이 적어요. 친구들이 단원 문제·OX·단어 퀴즈를 더 풀면 여기에 모여요 (' + HQ_MIN + '명 넘게 푼 문제부터).</p>';
+    }
+    if (hq.st === 'err') h += '<p class="wn-lead" data-hq-err="' + esc(hq.err) + '">' + esc(HQ_ERR[hq.err] || HQ_ERR.server) + ' 지난번에 받은 기록이에요.</p>';
+    h += '</section>';
+    if (list.length) {
+      h += '<ul class="wn-list">';
+      list.slice(0, shown).forEach(function (it, i) {
+        var ans = it.o && it.o[it.a] != null ? it.o[it.a] : '';
+        h += '<li class="wn-item" data-wn-i="' + i + '"><div class="wn-src"><span class="hq-rate">' + Math.round(it.hr * 100) + '% 틀림</span><span>' + it.hn + '명 중 ' + it.hw + '명</span><span>' + esc(it.tag) + '</span></div>' +
+          '<p class="wn-q">' + esc(plain(it.q)) + '</p>' +
+          '<p class="wn-a">정답: <b>' + esc(ans) + '</b></p>' + (it.x ? '<p class="wn-xp">' + esc(it.x) + '</p>' : '') + '</li>';
+      });
+      h += '</ul>';
+    }
+    box.innerHTML = h;
+  }
+
   // ── 목록 화면 ──
-  var cur = 'ks', shown = 30, run = null;
+  var cur = 'ks', shown = 30, run = null, mode = 'mine';
+  function curItems() { return mode === 'hard' ? hqItems(cur) : itemsOf(cur); }
   function renderList() {
     run = null;
+    if (mode === 'hard') { renderHard(); return; }
     var n = counts(), list = itemsOf(cur), h = '<div class="wn-tabs" role="group" aria-label="과목">';
     ['ks', 'sa', 'en'].forEach(function (k) {
       h += '<button type="button" data-wn-tab="' + k + '" aria-pressed="' + (k === cur) + '">' + NAME[k] + ' <small>' + n[k] + '</small></button>';
@@ -12414,7 +12555,7 @@ window.__enApply = function (ev) {
   // ── 다시 풀기 ──
   function isCh4(it) { return it.o.length === 4 && it.o.every(function (o) { return String(o).length <= 12; }); }
   function start(n) {
-    var list = shuffle(itemsOf(cur).slice());
+    var list = shuffle(curItems().slice());
     list.sort(function (a, b) { return (b.due ? 1 : 0) - (a.due ? 1 : 0); });   // 오늘 복습할 문제부터
     if (n !== 'all') list = list.slice(0, +n);
     if (!list.length) return;
@@ -12443,7 +12584,7 @@ window.__enApply = function (ev) {
     }
     if (done) {
       var right = p === it.a;
-      h += '<div class="fb' + (right ? ' ok' : '') + '"><p class="fb-v">' + (right ? '맞았어요. 오답 노트에서 뺐어요' + (it.rv ? ' (며칠 뒤 한 번 더 물어볼게요)' : '') : '틀렸어요') + '</p>' +
+      h += '<div class="fb' + (right ? ' ok' : '') + '"><p class="fb-v">' + (mode === 'hard' ? (right ? '맞았어요' : '틀렸어요. 내 오답 노트에 넣었어요') : right ? '맞았어요. 오답 노트에서 뺐어요' + (it.rv ? ' (며칠 뒤 한 번 더 물어볼게요)' : '') : '틀렸어요') + '</p>' +
         (right ? '' : '<p>정답: <b>' + esc(it.o[it.a]) + '</b></p>') + (it.x ? '<p style="white-space:pre-line">' + esc(it.x) + '</p>' : '') + '</div>' +
         '<button type="button" class="next" data-next>' + (run.i + 1 < run.list.length ? '다음 문제' : '결과 보기') + '</button>';
     }
@@ -12451,10 +12592,16 @@ window.__enApply = function (ev) {
   }
   function record(it, ok) {
     if (it.src === 'lock') { try { B.lockAnswer(it.key, ok); } catch (e) {} return; }
+    // 오답 노트 다시 풀기는 원래 틀린 문제라 세지 않아요 (많이 틀린 문제에서 처음 푸는 건 셈)
+    if (mode === 'hard') { try { window.__qs({ ksuq: 'ks', sauq: 'sa', saox: 'ox', en: 'en' }[it.src], it.id, ok); } catch (e) {} }
     if (it.src === 'en') { if (window.__enApplyEvents) window.__enApplyEvents([[+it.id, ok ? 1 : 0]]); return; }
     var wk = { ksuq: 'ks-uq-wrong', sauq: 'sa-uq-wrong', saox: 'sa-ox-wrong' }[it.src], okk = { ksuq: 'ks-uq-ok', sauq: 'sa-uq-ok', saox: 'sa-ox-ok' }[it.src];
     var w = get(wk, []), o = get(okk, []);
     if (!Array.isArray(w)) w = []; if (!Array.isArray(o)) o = [];
+    if (mode === 'hard' && ok && w.indexOf(it.id) < 0) {   // 원래 내 오답이 아니던 문제를 맞힘: 맞힌 목록에만
+      if (o.indexOf(it.id) < 0) { o.push(it.id); put(okk, o); save(); }
+      it.rv = false; return;
+    }
     if (ok) { w = w.filter(function (x) { return x !== it.id; }); if (o.indexOf(it.id) < 0) o.push(it.id); }
     else { if (w.indexOf(it.id) < 0) w.push(it.id); o = o.filter(function (x) { return x !== it.id; }); }
     it.rv = rvMark(wk, it.id, ok);
@@ -12473,6 +12620,12 @@ window.__enApply = function (ev) {
   function result() {
     var r = run; run = null;
     if (inApp('lockWrongItems')) refreshLock();
+    if (mode === 'hard') {
+      box.innerHTML = '<section class="glass wn-card" data-k="' + cur + '"><h3>' + (r.ok + r.bad) + '문제 중 ' + r.ok + '개 맞혔어요</h3>' +
+        '<p class="wn-lead">' + (r.bad ? '틀린 ' + r.bad + '문제는 내 오답 노트에 넣었어요.' : '다 맞혔어요. 친구들이 많이 틀린 문제를 잘 알고 있어요.') + '</p><div class="wn-btns">' +
+        '<button type="button" class="wn-go" data-wn-run="all">다시 풀기</button><button type="button" class="wn-go alt" data-wn-list>목록으로</button></div></section>';
+      wn.scrollTop = 0; return;
+    }
     var h = '<section class="glass wn-card" data-k="' + cur + '"><h3>' + (r.ok + r.bad) + '문제 중 ' + r.ok + '개 맞혔어요</h3>' +
       '<p class="wn-lead">맞힌 문제는 오답 노트에서 빠졌어요' + (r.bad ? '. 틀린 ' + r.bad + '문제는 남아 있어요' : '') + '.</p><div class="wn-btns">' +
       (itemsOf(cur).length ? '<button type="button" class="wn-go" data-wn-run="all">남은 문제 다시 풀기</button>' : '') +
@@ -12482,8 +12635,10 @@ window.__enApply = function (ev) {
   function refreshLock() { LOCK = lockItems(); }
 
   box.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-wn-tab],[data-wn-run],[data-wn-more],[data-wn-list],[data-wn-uq],[data-pick],[data-next],[data-quit],.wn-item');
+    var t = e.target.closest('[data-wn-tab],[data-wn-run],[data-wn-more],[data-wn-list],[data-wn-uq],[data-pick],[data-next],[data-quit],[data-hq-re],[data-hq-login],.wn-item');
     if (!t) return;
+    if (t.hasAttribute('data-hq-re')) { hqLoad(); renderList(); return; }
+    if (t.hasAttribute('data-hq-login')) { try { B.openAccount(); } catch (x) {} return; }
     if (t.hasAttribute('data-wn-tab')) { cur = t.getAttribute('data-wn-tab'); shown = 30; renderList(); return; }
     if (t.hasAttribute('data-wn-run')) { start(t.getAttribute('data-wn-run')); return; }
     if (t.hasAttribute('data-wn-more')) { shown += 30; renderList(); return; }
@@ -12494,7 +12649,16 @@ window.__enApply = function (ev) {
     if (t.hasAttribute('data-quit')) { result(); return; }
     if (t.classList.contains('wn-item')) t.classList.toggle('open');
   });
+  var wnT = doc.getElementById('wn-t');
+  function openHard() {
+    data(); mode = 'hard'; if (wnT) wnT.textContent = '많이 틀린 문제';
+    qsFlush();
+    if (!hq.list) { var c = get('__qs-cache', null); if (c && typeof c === 'object') hq.list = c; }
+    if (hq.st !== 'wait' && Date.now() - hq.t > 60000) hqLoad();
+    shown = 30; renderList(); wn.hidden = false; wn.scrollTop = 0;
+  }
   function open() {
+    mode = 'mine'; if (wnT) wnT.textContent = '오답 노트';
     data(); refreshLock();
     var n = counts();
     if (!n[cur]) { if (n.ks) cur = 'ks'; else if (n.sa) cur = 'sa'; else if (n.en) cur = 'en'; }
@@ -12573,8 +12737,9 @@ window.__enApply = function (ev) {
     s.textContent = tot ? '틀린 문제 ' + tot + '개' + (rv && rv.due ? ' · 오늘 복습 ' + rv.due + '개' : '') : '틀린 문제를 모아 다시 풀어요';
   }
   window.__wnPaint = function () { try { wnPaint(); ddPaint(); } catch (e) {} };
-  var hw = doc.getElementById('home-wn'), hd = doc.getElementById('home-dd');
+  var hw = doc.getElementById('home-wn'), hd = doc.getElementById('home-dd'), hh = doc.getElementById('home-hq');
   if (hw) hw.addEventListener('click', open);
+  if (hh) hh.addEventListener('click', openHard);
   if (hd) hd.addEventListener('click', ddOpen);
   window.__wnPaint();
   // 홈이 이 코드보다 먼저 그려졌으면 D-day 줄(하루 분량)이 빠져 있으니 한 번 더 그려요
