@@ -983,6 +983,7 @@ button.hw:active { transform: scale(.98); }
 
 
 .wn .hq-msg button { margin-top: 4px; }
+.wn .hq-back { align-self: flex-start; flex: none; min-height: 40px; font-size: 14px; }
 /* 옛 앱: 업데이트해야 쓸 수 있어요 */
 .upd-gate { z-index: 400; display: flex; align-items: center; justify-content: center; padding: 24px 16px; box-sizing: border-box; }
 .upd-gate .ug-card { width: 100%; max-width: 420px; padding: 22px 20px; display: flex; flex-direction: column; gap: 12px; color: var(--h-ink); }
@@ -5932,6 +5933,7 @@ button.hw:active { transform: scale(.98); }
 <section class="glass hw ac-name"><span class="hw-i"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/></svg></span><label class="hw-t" for="rk-name">랭킹에 보일 이름</label>
 <div class="ac-row"><input id="rk-name" maxlength="12" autocomplete="off" placeholder="비워 두면 '친구'로 보여요"><button type="button" id="rk-save">저장</button></div>
 <span class="hw-s" id="rk-saved">12자까지 쓸 수 있어요. 진짜 이름 말고 별명도 좋아요.</span></section>
+<p class="rk-how" id="ac-qs-note">로그인하면 문제를 풀 때 맞고 틀린 기록이 계정별로 서버에 모여요. 이 기록은 앱 관리자만 볼 수 있고, '많이 틀린 문제'를 고르는 데 써요.</p>
 </div>
 <nav class="bnav" id="bnav" aria-label="아래 메뉴">
 <button type="button" data-nav="home" aria-current="page"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-6h-6v6H5.5A1.5 1.5 0 0 1 4 19z"/></svg><span>홈</span></button>
@@ -7053,7 +7055,7 @@ window.__tbPinch = function (o) {
     var q = run.list[run.i]; if (run.p !== null) return;
     run.p = k;
     var w = get('ks-uq-wrong', []), ok = get('ks-uq-ok', []);
-    try { var Q = window.__qs || (window.parent !== window ? window.parent.__qs : null); if (Q && w.indexOf(q.id) < 0) Q('ks', q.id, k === q.a); } catch (e) {}   // 많이 틀린 문제 모으기 (원래 틀린 문제는 빼고)
+    try { var Q = window.__qs || (window.parent !== window ? window.parent.__qs : null); if (Q) Q('ks', q.id, k === q.a, w.indexOf(q.id) < 0); } catch (e) {}   // 많이 틀린 문제 모으기 (원래 틀린 문제는 모두의 기록에서 빼고 내 기록에만)
     if (k === q.a) { run.ok++; w = w.filter(function (id) { return id !== q.id; }); if (ok.indexOf(q.id) < 0) ok.push(q.id); }
     else { run.bad++; run.wrong.push(q); if (w.indexOf(q.id) < 0) w.push(q.id); ok = ok.filter(function (id) { return id !== q.id; }); }
     put('ks-uq-wrong', w); put('ks-uq-ok', ok);
@@ -8242,7 +8244,7 @@ window.__tbPinch = function (o) {
       else if (k === i) { b.classList.add('bad'); b.insertAdjacentHTML('beforeend', '<span class="lb">내 답</span>'); }
     });
     var w = LS.get('sa-ox-wrong', []);
-    try { var Q = window.__qs || (window.parent !== window ? window.parent.__qs : null); if (Q && w.indexOf(q.id) < 0) Q('ox', q.id, right); } catch (e) {}   // 많이 틀린 문제 모으기 (원래 틀린 문제는 빼고)
+    try { var Q = window.__qs || (window.parent !== window ? window.parent.__qs : null); if (Q) Q('ox', q.id, right, w.indexOf(q.id) < 0); } catch (e) {}   // 많이 틀린 문제 모으기 (원래 틀린 문제는 모두의 기록에서 빼고 내 기록에만)
     if (right) { run.ok++; w = w.filter(function (id) { return id !== q.id; }); }
     else { run.bad++; run.wrong.push(q); if (w.indexOf(q.id) < 0) w.push(q.id); }
     LS.set('sa-ox-wrong', w);
@@ -8350,7 +8352,7 @@ window.__tbPinch = function (o) {
       else if (k === i) { b.classList.add('bad'); b.insertAdjacentHTML('beforeend', list ? '<span class="lb"><span>내 답</span></span>' : '<span class="lb">내 답</span>'); }
     });
     var w = LS.get('sa-uq-wrong', []), okl = LS.get('sa-uq-ok', []);
-    try { var Q = window.__qs || (window.parent !== window ? window.parent.__qs : null); if (Q && w.indexOf(q.id) < 0) Q('sa', q.id, right); } catch (e) {}   // 많이 틀린 문제 모으기 (원래 틀린 문제는 빼고)
+    try { var Q = window.__qs || (window.parent !== window ? window.parent.__qs : null); if (Q) Q('sa', q.id, right, w.indexOf(q.id) < 0); } catch (e) {}   // 많이 틀린 문제 모으기 (원래 틀린 문제는 모두의 기록에서 빼고 내 기록에만)
     if (right) { uqRun.ok++; w = w.filter(function (id) { return id !== q.id; }); if (okl.indexOf(q.id) < 0) okl.push(q.id); }
     else { uqRun.bad++; uqRun.wrong.push(q); if (w.indexOf(q.id) < 0) w.push(q.id); okl = okl.filter(function (id) { return id !== q.id; }); }
     LS.set('sa-uq-wrong', w); LS.set('sa-uq-ok', okl);
@@ -11341,7 +11343,7 @@ function startQuiz(items) {
 }
 
 function recordWord(w, ok) {
-  try { var Q = window.__qs || (window.parent !== window ? window.parent.__qs : null); if (Q && !wrongSet.has(w.id)) Q('en', w.id, ok); } catch (e) {}   // 많이 틀린 문제 모으기 (원래 틀린 단어는 빼고)
+  try { var Q = window.__qs || (window.parent !== window ? window.parent.__qs : null); if (Q) Q('en', w.id, ok, !wrongSet.has(w.id)); } catch (e) {}   // 많이 틀린 문제 모으기 (원래 틀린 단어는 모두의 기록에서 빼고 내 기록에만)
   if (ok && quiz.noCount) {
     wrongSet.delete(w.id);
   } else if (ok) {
@@ -12305,7 +12307,8 @@ window.__enApply = function (ev) {
   var NAME = { ks: '한국사2', sa: '통합사회2', en: '영어 단어' };
 
   // ── 옛 안드로이드 앱이면 화면을 막고 업데이트 안내 (새 앱에만 있는 다리 qstatAdd로 구별) ──
-  var OLD_APP = !!(B && typeof B.storeGet === 'function' && typeof B.qstatAdd !== 'function');
+  var OLD_APP = false;
+  try { OLD_APP = !!(B && typeof B.storeGet === 'function' && !(typeof B.qstatV === 'function' && +B.qstatV() >= 2)); } catch (e) {}
   if (OLD_APP) {
     var g = doc.createElement('div');
     g.className = 'home upd-gate'; g.id = 'upd-gate'; g.setAttribute('role', 'dialog'); g.setAttribute('aria-modal', 'true');
@@ -12351,16 +12354,16 @@ window.__enApply = function (ev) {
     if (ok && Object.keys(get('__qs-q', {})).length) qsSoon(800);
   };
   function qsSoon(ms) { clearTimeout(qsTm); qsTm = setTimeout(qsFlush, ms || 5000); }
-  /** 퀴즈가 문제를 채점할 때마다 불러요: src = ks(한국사 단원)·sa(통사 단원)·ox(통사 OX)·en(영어 단어) */
-  window.__qs = function (src, id, ok) {
+  /** 퀴즈가 문제를 채점할 때마다 불러요: src = ks(한국사 단원)·sa(통사 단원)·ox(통사 OX)·en(영어 단어)
+   *  내 계정 기록("u/…", 앱 관리자만 볼 수 있음)에는 매번, 모두의 기록에는 처음 풀 때(fresh, 원래 틀린 문제 아님)만 더해요 */
+  window.__qs = function (src, id, ok, fresh) {
     if (!QS_SRC[src] || id == null || !/^[A-Za-z0-9_-]{1,40}$/.test(String(id))) return;
-    var key = src + '/' + id, seen = get('qs-seen', {});
+    var key = src + '/' + id, seen = get('qs-seen', {}), one = {};
     if (!seen || typeof seen !== 'object' || Array.isArray(seen)) seen = {};
-    if (seen[key]) return;
-    seen[key] = 1; put('qs-seen', seen);
+    one['u/' + key] = [1, ok ? 0 : 1];
+    if (fresh !== false && !seen[key]) { seen[key] = 1; put('qs-seen', seen); one[key] = [1, ok ? 0 : 1]; }
     var q = get('__qs-q', {}); if (!q || typeof q !== 'object' || Array.isArray(q)) q = {};
     if (Object.keys(q).length >= 3000) return;
-    var one = {}; one[key] = [1, ok ? 0 : 1];
     put('__qs-q', qsMerge(q, one)); qsSoon();
   };
   // 지난번에 보내다 끊긴 것은 다시 보낼 목록으로
@@ -12469,20 +12472,25 @@ window.__enApply = function (ev) {
   }
   window.__qsGot = function (raw) {
     var m = null; try { m = typeof raw === 'string' ? JSON.parse(raw) : raw; } catch (e) {}
-    if (m && m.ok) { hq.st = 'ok'; hq.list = m.list && typeof m.list === 'object' ? m.list : {}; hq.t = Date.now(); put('__qs-cache', hq.list); }
+    if (m && m.ok) {
+      hq.st = 'ok'; hq.list = m.list && typeof m.list === 'object' ? m.list : {}; hq.t = Date.now(); put('__qs-cache', hq.list);
+      hq.users = m.users && typeof m.users === 'object' ? m.users : null;
+      hq.names = m.names && typeof m.names === 'object' ? m.names : {};
+    }
     else { hq.st = 'err'; hq.err = (m && m.error) || 'server'; if (!hq.list) { var c = get('__qs-cache', null); if (c && typeof c === 'object') hq.list = c; } }
     // 서버가 읽기를 허락한 사람(규칙에 넣은 계정)에게만 홈 칸을 보여 줘요
     if (m && m.ok) hqShow(true); else if (m && (m.error === 'rules' || m.error === 'login')) hqShow(false);
     if (mode === 'hard' && !run && !wn.hidden) renderList();
   };
   function hqShow(on) { put('__hq-on', on ? 1 : 0); var b = doc.getElementById('home-hq'); if (b) b.hidden = !on; }
-  function hqItems(s) {
-    var d = data(), L = hq.list || {}, out = [];
+  function hqItems(s, L, min, rate) {
+    var d = data(), out = [];
+    L = L || hq.list || {}; min = min || HQ_MIN; rate = rate == null ? 0.3 : rate;
     function take(src, by, mk) {
       var g = L[src]; if (!g || typeof g !== 'object') return;
       Object.keys(g).forEach(function (id) {
         var v = g[id], n = v && +v.n || 0, w = v && +v.w || 0, q = by[id];
-        if (!q || n < HQ_MIN || w <= 0) return;
+        if (!q || n < min || w <= 0) return;
         w = Math.min(w, n);
         var it = mk(q); it.hn = n; it.hw = w; it.hr = w / n; out.push(it);
       });
@@ -12491,15 +12499,44 @@ window.__enApply = function (ev) {
     if (s === 'sa') { take('sa', d.saById, function (q) { return uqItem(q, 'sauq', d.sa); }); take('ox', d.oxById, oxItem); }
     if (s === 'en') take('en', d.enById, enItem);
     out.sort(function (a, b) { return b.hr - a.hr || b.hw - a.hw; });
-    return out.filter(function (it) { return it.hr >= 0.3; }).slice(0, HQ_TOP);
+    return out.filter(function (it) { return it.hr >= rate; }).slice(0, HQ_TOP);
+  }
+  // ── 친구별 (관리자 계정에서만: 서버가 qstat_u 읽기를 허락할 때) ──
+  var hqView = 'all', hqUid = null;
+  function uName(uid) { var r = (hq.names || {})[uid]; var n = r && typeof r === 'object' && typeof r.n === 'string' ? r.n.trim() : ''; return n || '이름 없음'; }
+  function uSum(uid) {
+    var q = ((hq.users || {})[uid] || {}).q || {}, n = 0, w = 0;
+    Object.keys(q).forEach(function (s) { var g = q[s]; if (g && typeof g === 'object') Object.keys(g).forEach(function (id) { var v = g[id] || {}; n += +v.n || 0; w += +v.w || 0; }); });
+    return { n: n, w: w };
+  }
+  function uItems(s) { return hqItems(s, ((hq.users || {})[hqUid] || {}).q || {}, 1, 0); }
+  function hardItems(s) { return hqView === 'users' && hqUid ? uItems(s) : hqItems(s); }
+  function renderUsers() {
+    var ids = Object.keys(hq.users || {}).map(function (u) { var t = uSum(u); return { u: u, n: t.n, w: t.w }; }).filter(function (x) { return x.n > 0; });
+    ids.sort(function (a, b) { return b.w - a.w || b.n - a.n; });
+    var h = '<section class="glass wn-card"><h3>친구별 많이 틀린 문제</h3><p class="wn-lead">계정을 누르면 그 친구가 가장 많이 틀린 문제가 나와요. 이 화면은 JS 계정에서만 보여요.</p></section>';
+    if (!ids.length) return h + '<p class="wn-empty">아직 모인 계정 기록이 없어요.</p>';
+    h += '<ul class="wn-list hq-users">';
+    ids.forEach(function (x) {
+      h += '<li class="wn-item" data-hq-uid="' + esc(x.u) + '"><div class="wn-src"><span class="hq-rate">' + Math.round(x.w / x.n * 100) + '% 틀림</span><span>' + x.n + '번 풀어 ' + x.w + '번 틀림</span></div>' +
+        '<p class="wn-q"><b>' + esc(uName(x.u)) + '</b></p></li>';
+    });
+    return h + '</ul>';
   }
   var HQ_ERR = { login: '로그인하면 친구들이 많이 틀린 문제를 볼 수 있어요.', rules: '서버가 아직 막혀 있어요. Firebase 규칙에 qstat을 추가해야 해요.',
     network: '인터넷 연결을 확인해 주세요.', server: '서버에서 받지 못했어요. 잠시 뒤에 다시 해 주세요.',
     old: '앱을 새 버전으로 업데이트하면 볼 수 있어요.', web: '휴대폰 앱이나 아이폰 웹앱에서 로그인하면 볼 수 있어요.' };
   function renderHard() {
-    var h = '<div class="wn-tabs" role="group" aria-label="과목">';
+    var h = '';
+    if (hq.users) {
+      h += '<div class="wn-tabs" role="group" aria-label="보기"><button type="button" data-hq-view="all" aria-pressed="' + (hqView === 'all') + '">전체</button>' +
+        '<button type="button" data-hq-view="users" aria-pressed="' + (hqView === 'users') + '">친구별</button></div>';
+      if (hqView === 'users' && !hqUid) { box.innerHTML = h + renderUsers(); return; }
+      if (hqView === 'users') h += '<button type="button" class="wn-go alt hq-back" data-hq-uid="">← 친구 목록 · <b>' + esc(uName(hqUid)) + '</b></button>';
+    } else hqView = 'all';
+    h += '<div class="wn-tabs" role="group" aria-label="과목">';
     ['ks', 'sa', 'en'].forEach(function (k) {
-      h += '<button type="button" data-wn-tab="' + k + '" aria-pressed="' + (k === cur) + '">' + NAME[k] + (hq.list ? ' <small>' + hqItems(k).length + '</small>' : '') + '</button>';
+      h += '<button type="button" data-wn-tab="' + k + '" aria-pressed="' + (k === cur) + '">' + NAME[k] + (hq.list ? ' <small>' + hardItems(k).length + '</small>' : '') + '</button>';
     });
     h += '</div>';
     if (!hq.list) {
@@ -12510,14 +12547,16 @@ window.__enApply = function (ev) {
         '</section>';
       box.innerHTML = h; return;
     }
-    var list = hqItems(cur);
+    var list = hardItems(cur), who = hqView === 'users' && hqUid;
     h += '<section class="glass wn-card" data-k="' + cur + '">';
     if (list.length) {
-      h += '<h3>' + NAME[cur] + ' 많이 틀린 문제 ' + list.length + '개</h3><p class="wn-lead">친구들이 처음 풀 때 많이 틀린 순서예요. 틀리면 내 오답 노트에 들어가요.</p><div class="wn-btns">';
+      h += '<h3>' + (who ? esc(uName(hqUid)) + ' · ' : '') + NAME[cur] + ' 많이 틀린 문제 ' + list.length + '개</h3><p class="wn-lead">' +
+        (who ? '이 친구가 틀린 비율이 높은 순서예요.' : '친구들이 처음 풀 때 많이 틀린 순서예요.') + ' 틀리면 내 오답 노트에 들어가요.</p><div class="wn-btns">';
       if (list.length > 20) h += '<button type="button" class="wn-go" data-wn-run="20">20문제 풀기</button><button type="button" class="wn-go alt" data-wn-run="all">다 풀기</button>';
       else h += '<button type="button" class="wn-go" data-wn-run="all">이 문제들 풀어 보기</button>';
       h += '</div>';
     } else {
+      if (who) h += '<h3>' + NAME[cur] + '</h3><p class="wn-lead">이 친구가 틀린 문제가 아직 없어요.</p>'; else
       h += '<h3>' + NAME[cur] + '</h3><p class="wn-lead">아직 모인 기록이 적어요. 친구들이 단원 문제·OX·단어 퀴즈를 더 풀면 여기에 모여요 (' + HQ_MIN + '명 넘게 푼 문제부터).</p>';
     }
     if (hq.st === 'err') h += '<p class="wn-lead" data-hq-err="' + esc(hq.err) + '">' + esc(HQ_ERR[hq.err] || HQ_ERR.server) + ' 지난번에 받은 기록이에요.</p>';
@@ -12526,7 +12565,7 @@ window.__enApply = function (ev) {
       h += '<ul class="wn-list">';
       list.slice(0, shown).forEach(function (it, i) {
         var ans = it.o && it.o[it.a] != null ? it.o[it.a] : '';
-        h += '<li class="wn-item" data-wn-i="' + i + '"><div class="wn-src"><span class="hq-rate">' + Math.round(it.hr * 100) + '% 틀림</span><span>' + it.hn + '명 중 ' + it.hw + '명</span><span>' + esc(it.tag) + '</span></div>' +
+        h += '<li class="wn-item" data-wn-i="' + i + '"><div class="wn-src"><span class="hq-rate">' + Math.round(it.hr * 100) + '% 틀림</span><span>' + it.hn + (who ? '번 중 ' : '명 중 ') + it.hw + (who ? '번' : '명') + '</span><span>' + esc(it.tag) + '</span></div>' +
           '<p class="wn-q">' + esc(plain(it.q)) + '</p>' +
           '<p class="wn-a">정답: <b>' + esc(ans) + '</b></p>' + (it.x ? '<p class="wn-xp">' + esc(it.x) + '</p>' : '') + '</li>';
       });
@@ -12537,7 +12576,7 @@ window.__enApply = function (ev) {
 
   // ── 목록 화면 ──
   var cur = 'ks', shown = 30, run = null, mode = 'mine';
-  function curItems() { return mode === 'hard' ? hqItems(cur) : itemsOf(cur); }
+  function curItems() { return mode === 'hard' ? hardItems(cur) : itemsOf(cur); }
   function renderList() {
     run = null;
     if (mode === 'hard') { renderHard(); return; }
@@ -12621,8 +12660,8 @@ window.__enApply = function (ev) {
   }
   function record(it, ok) {
     if (it.src === 'lock') { try { B.lockAnswer(it.key, ok); } catch (e) {} return; }
-    // 오답 노트 다시 풀기는 원래 틀린 문제라 세지 않아요 (많이 틀린 문제에서 처음 푸는 건 셈)
-    if (mode === 'hard') { try { window.__qs({ ksuq: 'ks', sauq: 'sa', saox: 'ox', en: 'en' }[it.src], it.id, ok); } catch (e) {} }
+    // 오답 노트 다시 풀기는 원래 틀린 문제라 모두의 기록에는 안 세요 (내 계정 기록에만). 많이 틀린 문제에서 처음 푸는 건 셈
+    try { window.__qs({ ksuq: 'ks', sauq: 'sa', saox: 'ox', en: 'en' }[it.src], it.id, ok, mode === 'hard'); } catch (e) {}
     if (it.src === 'en') { if (window.__enApplyEvents) window.__enApplyEvents([[+it.id, ok ? 1 : 0]]); return; }
     var wk = { ksuq: 'ks-uq-wrong', sauq: 'sa-uq-wrong', saox: 'sa-ox-wrong' }[it.src], okk = { ksuq: 'ks-uq-ok', sauq: 'sa-uq-ok', saox: 'sa-ox-ok' }[it.src];
     var w = get(wk, []), o = get(okk, []);
@@ -12664,8 +12703,10 @@ window.__enApply = function (ev) {
   function refreshLock() { LOCK = lockItems(); }
 
   box.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-wn-tab],[data-wn-run],[data-wn-more],[data-wn-list],[data-wn-uq],[data-pick],[data-next],[data-quit],[data-hq-re],[data-hq-login],.wn-item');
+    var t = e.target.closest('[data-wn-tab],[data-wn-run],[data-wn-more],[data-wn-list],[data-wn-uq],[data-pick],[data-next],[data-quit],[data-hq-re],[data-hq-login],[data-hq-view],[data-hq-uid],.wn-item');
     if (!t) return;
+    if (t.hasAttribute('data-hq-view')) { hqView = t.getAttribute('data-hq-view'); hqUid = null; shown = 30; renderList(); wn.scrollTop = 0; return; }
+    if (t.hasAttribute('data-hq-uid')) { hqUid = t.getAttribute('data-hq-uid') || null; shown = 30; renderList(); wn.scrollTop = 0; return; }
     if (t.hasAttribute('data-hq-re')) { hqLoad(); renderList(); return; }
     if (t.hasAttribute('data-hq-login')) { try { B.openAccount(); } catch (x) {} return; }
     if (t.hasAttribute('data-wn-tab')) { cur = t.getAttribute('data-wn-tab'); shown = 30; renderList(); return; }

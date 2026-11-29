@@ -139,24 +139,36 @@
     qstatAdd: function (json) {
       function done(ok) { try { W.__qsSent && W.__qsSent(ok); } catch (e) {} }
       var m = null; try { m = JSON.parse(json || '{}'); } catch (e) {}
-      var up = {};
-      Object.keys(m || {}).forEach(function (k) {
-        var v = m[k]; if (!/^(ks|sa|ox|en)\/[A-Za-z0-9_-]{1,40}$/.test(k) || !Array.isArray(v)) return;
-        var n = Math.max(0, Math.min(20, Math.floor(+v[0] || 0))), w = Math.max(0, Math.min(n, Math.floor(+v[1] || 0)));
-        if (n) up[k + '/n'] = { '.sv': { increment: n } };
-        if (w) up[k + '/w'] = { '.sv': { increment: w } };
-      });
-      if (!Object.keys(up).length) { done(true); return; }
       if (!load()) { done(false); return; }
       token().then(function (a) {
-        return call(DB + '/qstat.json?auth=' + encodeURIComponent(a.it), { method: 'PATCH', body: JSON.stringify(up) });
+        // "u/"로 시작하면 내 계정 칸(qstat_u/uid/q/…), 아니면 모두의 칸(qstat/…)
+        var up = {};
+        Object.keys(m || {}).forEach(function (k) {
+          var v = m[k]; if (!/^(u\/)?(ks|sa|ox|en)\/[A-Za-z0-9_-]{1,40}$/.test(k) || !Array.isArray(v)) return;
+          var n = Math.max(0, Math.min(20, Math.floor(+v[0] || 0))), w = Math.max(0, Math.min(n, Math.floor(+v[1] || 0)));
+          var p = k.indexOf('u/') === 0 ? 'qstat_u/' + a.uid + '/q/' + k.slice(2) : 'qstat/' + k;
+          if (n) up[p + '/n'] = { '.sv': { increment: n } };
+          if (w) up[p + '/w'] = { '.sv': { increment: w } };
+        });
+        if (!Object.keys(up).length) return null;
+        return call(DB + '/.json?auth=' + encodeURIComponent(a.it), { method: 'PATCH', body: JSON.stringify(up) });
       }).then(function () { done(true); }, function () { done(false); });
     },
+    qstatV: function () { return 2; },
     qstatLoad: function () {
       function done(m) { try { W.__qsGot && W.__qsGot(m); } catch (e) {} }
       if (!load()) { done({ error: 'login' }); return; }
       token().then(function (a) {
-        return call(DB + '/qstat.json?auth=' + encodeURIComponent(a.it), { method: 'GET' }).then(function (list) { done({ ok: true, list: list || {} }); });
+        function opt(path) { return call(DB + path + '.json?auth=' + encodeURIComponent(a.it), { method: 'GET' }).catch(function () { return undefined; }); }
+        return call(DB + '/qstat.json?auth=' + encodeURIComponent(a.it), { method: 'GET' }).then(function (list) {
+          // 관리자 계정만 계정별 기록(qstat_u)을 읽을 수 있어요
+          return opt('/qstat_u').then(function (users) {
+            var m = { ok: true, list: list || {} };
+            if (users === undefined) return m;
+            m.users = users || {};
+            return opt('/ranks').then(function (names) { if (names !== undefined) m.names = names || {}; return m; });
+          });
+        }).then(done);
       }).catch(function (e) {
         var c = e && e.code;
         done({ error: c === 'NETWORK' ? 'network' : c === 'PERMISSION_DENIED' ? 'rules' : LOGOUT[c] ? 'login' : 'server' });
