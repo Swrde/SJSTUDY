@@ -1,0 +1,46 @@
+name: 아이폰 웹앱 올리기
+
+# study.html이나 web/ 폴더가 바뀌면 아이폰 웹앱(GitHub Pages)을 새로 만들어 올려요.
+# 웹앱에는 web/ 에서 만든 파일만 올라가요 (저장소의 다른 파일은 안 올라가요).
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'study.html'
+      - 'web/**'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.dep.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 웹앱 만들기
+        run: |
+          mkdir -p _site/icons
+          python3 web/build_web.py study.html _site/index.html --web --keep-loaders
+          cp web/sw.js web/manifest.webmanifest _site/
+          cp web/icons/*.png _site/icons/
+          touch _site/.nojekyll
+          ls -la _site
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: dep
+        uses: actions/deploy-pages@v4

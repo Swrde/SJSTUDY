@@ -1,0 +1,121 @@
+(function () {
+  /* 아이폰 웹앱판: 안드로이드 앱의 AppBridge 대신 Firebase(같은 서버)에 바로 붙어요.
+     로그인은 안드로이드 앱과 같은 아이디 계정(아이디@id.example.com), 랭킹은 ranks/{uid} {n,s,d,t}. */
+  var W = window;
+  if (W.AppBridge || W.parent !== W) return;
+  var KEY = 'AIzaSyA0ZW_HA17xKC5DX1A9AGe0-l_e6JAdGQE';
+  var DB = 'https://sjstudy-81ce3-default-rtdb.asia-southeast1.firebasedatabase.app';
+  var AUTH = 'https://identitytoolkit.googleapis.com/v1/accounts:';
+  var TOKEN = 'https://securetoken.googleapis.com/v1/token?key=' + KEY;
+  var DOM = '@id.example.com', SK = '__web-acct';
+
+  function load() { try { return JSON.parse(localStorage.getItem(SK) || 'null'); } catch (e) { return null; } }
+  function store(a) { try { if (a) localStorage.setItem(SK, JSON.stringify(a)); else localStorage.removeItem(SK); } catch (e) {} }
+
+  function Err(code) { var e = new Error(code); e.code = code; return e; }
+  function codeOf(j, status) {
+    var m = j && j.error ? (typeof j.error === 'string' ? j.error : j.error.message || '') : '';
+    if (!m && j && j.error_description) m = j.error_description;
+    if (/^API key not valid|API_KEY_INVALID/.test(m)) return 'BAD_KEY';
+    if (status === 401 && /permission denied/i.test(m)) return 'PERMISSION_DENIED';
+    return (m.split(/[ :]/)[0] || ('HTTP_' + status)).trim();
+  }
+  async function call(url, opt) {
+    var r;
+    try { r = await fetch(url, opt); } catch (e) { throw Err('NETWORK'); }
+    var j = null; try { j = await r.json(); } catch (e) {}
+    if (!r.ok) throw Err(codeOf(j, r.status));
+    return j;
+  }
+  function post(op, body) {
+    return call(AUTH + op + '?key=' + KEY, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  }
+  function save(r, id) {
+    var a = { uid: r.localId, it: r.idToken, rt: r.refreshToken, exp: Date.now() + (+r.expiresIn || 3600) * 1000, lid: id };
+    store(a); return a;
+  }
+  var LOGOUT = { INVALID_REFRESH_TOKEN: 1, TOKEN_EXPIRED: 1, USER_NOT_FOUND: 1, USER_DISABLED: 1, INVALID_ID_TOKEN: 1, MISSING_REFRESH_TOKEN: 1 };
+  var refreshing = null;
+  async function token() {
+    var a = load();
+    if (!a || !a.rt) throw Err('MISSING_REFRESH_TOKEN');
+    if (a.it && a.exp - Date.now() > 300000) return a;
+    if (!refreshing) refreshing = (async function () {
+      try {
+        var r = await call(TOKEN, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(a.rt) });
+        a.it = r.id_token; a.rt = r.refresh_token || a.rt; a.exp = Date.now() + (+r.expires_in || 3600) * 1000;
+        store(a); return a;
+      } catch (e) { if (LOGOUT[e.code]) store(null); throw e; }
+      finally { refreshing = null; }
+    })();
+    return refreshing;
+  }
+  function cleanId(raw) {
+    var id = String(raw || '').trim().toLowerCase();
+    if (!/^[a-z0-9][a-z0-9_.]{3,19}$/.test(id) || id.indexOf('..') >= 0 || /\.$/.test(id)) return null;
+    return id;
+  }
+  var SAY = {
+    NETWORK: '인터넷 연결을 확인해 주세요', EMAIL_EXISTS: '이미 있는 아이디예요. 다른 아이디를 써 주세요',
+    INVALID_LOGIN_CREDENTIALS: '아이디나 비밀번호가 맞지 않아요', EMAIL_NOT_FOUND: '아이디나 비밀번호가 맞지 않아요', INVALID_PASSWORD: '아이디나 비밀번호가 맞지 않아요',
+    WEAK_PASSWORD: '비밀번호는 6자 이상이어야 해요', INVALID_EMAIL: '아이디는 영어 소문자·숫자로 4~20자예요', BAD_ID: '아이디는 영어 소문자·숫자로 4~20자예요',
+    TOO_MANY_ATTEMPTS_TRY_LATER: '너무 여러 번 시도했어요. 잠시 뒤에 다시 해 주세요', USER_DISABLED: '사용이 멈춘 계정이에요',
+    OPERATION_NOT_ALLOWED: '서버에서 이 로그인 방법이 꺼져 있어요', BAD_KEY: '서버 열쇠가 맞지 않아요'
+  };
+
+  W.__webAcct = {
+    me: function () { var a = load(); return a && a.uid ? { uid: a.uid, id: a.lid || '' } : null; },
+    say: function (e) { var c = e && e.code; return SAY[c] || ('서버 오류가 났어요 (' + (c || '?') + ')'); },
+    signIn: async function (id, pw) {
+      var i = cleanId(id); if (!i) throw Err('BAD_ID');
+      var r = await post('signInWithPassword', { email: i + DOM, password: pw, returnSecureToken: true });
+      return save(r, i);
+    },
+    signUp: async function (id, pw) {
+      var i = cleanId(id); if (!i) throw Err('BAD_ID');
+      if (String(pw || '').length < 6) throw Err('WEAK_PASSWORD');
+      var r = await post('signUp', { email: i + DOM, password: pw, returnSecureToken: true });
+      return save(r, i);
+    },
+    logout: function () { store(null); try { localStorage.removeItem('rank-sent'); } catch (e) {} }
+  };
+
+  function rankUrl(path, it) { return DB + '/ranks' + path + '.json?auth=' + encodeURIComponent(it); }
+  W.AppBridge = {
+    rankSubmit: function (name, score, detail) {
+      if (!load()) return;
+      token().then(function (a) {
+        var n = String(name || '').trim(); if (!n) n = '친구'; n = n.slice(0, 20);
+        var d = null; try { d = JSON.parse(detail || 'null'); } catch (e) {}
+        var m = { n: n, s: Math.max(0, Math.min(1000, Math.round((+score || 0) * 10) / 10)) };
+        if (d) m.d = d; m.t = Date.now();
+        return call(rankUrl('/' + encodeURIComponent(a.uid), a.it), { method: 'PUT', body: JSON.stringify(m) });
+      }).catch(function () { try { localStorage.removeItem('rank-sent'); } catch (e) {} });
+    },
+    rankLoad: function () {
+      function done(m) { try { W.__rankGot && W.__rankGot(m); } catch (e) {} }
+      if (!load()) { done({ error: 'login' }); return; }
+      token().then(function (a) {
+        return call(rankUrl('', a.it), { method: 'GET' }).then(function (list) { done({ ok: true, me: a.uid, list: list }); });
+      }).catch(function (e) {
+        var c = e && e.code;
+        done({ error: c === 'NETWORK' ? 'network' : c === 'PERMISSION_DENIED' ? 'rules' : LOGOUT[c] ? 'login' : 'server' });
+      });
+    },
+    // 계정 칸 (홈의 계정 줄과 계정 화면): 아래 web_acct.js가 그려요
+    openAccount: function () { try { W.__navShow && W.__navShow('acct'); } catch (e) {} },
+    accountLine: function () {
+      var a = load();
+      return JSON.stringify(a ? { on: true, t: a.lid || '내 계정', s: '랭킹에 참여 중' } : { on: false, t: '계정', s: '로그인하면 친구들과 랭킹을 겨뤄요' });
+    },
+    pageReady: function () {},
+    setTheme: function () {}
+  };
+
+  // 홈 화면에 추가한 앱은 기록을 지우지 않게 부탁해요
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+  // 오프라인에서도 열리게
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    W.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  }
+})();
