@@ -979,9 +979,9 @@ button.hw:active { transform: scale(.98); }
   font: inherit; font-size: 13px; cursor: pointer; }
 
 /* ── 아래 메뉴 (홈 · 랭킹 · 계정) ── */
-.home > .home-in { padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)); }
+.home > .home-in { padding-bottom: 92px; }
 .home > .home-in[hidden] { display: none; }
-.bnav { position: fixed; z-index: 8; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
+.bnav { position: fixed; z-index: 8; left: 50%; bottom: 8px; transform: translateX(-50%);
   width: min(340px, calc(100% - 32px)); box-sizing: border-box; display: flex; gap: 2px; padding: 5px; border-radius: 999px;
   background: rgba(255, 255, 255, .62); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .95), inset 0 0 0 1px rgba(255, 255, 255, .7), 0 10px 30px rgba(16, 24, 48, .16), 0 1px 2px rgba(16, 24, 48, .06);
   -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); --n-on: rgba(118, 118, 128, .14); --n-ink: #3C3C43; --n-sel: #5E5CE6; }
