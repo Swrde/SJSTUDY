@@ -105,7 +105,7 @@ if not KEEP_EBS:
 
 s = ks + m_sa.group(1) + sa + m_sa.group(3) + s[m_sa.end():m_en.start()] + m_en.group(1) + en + m_en.group(3) + s[m_en.end():]
 if not KEEP_EBS:
-    s = sub1(r'"en": "Day 46~60, 단어 450개와 EBS 지문 28개"', '"en": "Day 46~60, 단어 450개"', s, '홈 영어 범위 글')
+    s = sub1(r'"en": "Day 46~60, 단어 450개와 EBS 지문 \d+개"', '"en": "Day 46~60, 단어 450개"', s, '홈 영어 범위 글')
     s = sub1(r"passage: '지문 문제' \}", '}', s, '홈 영어 모드 이름')
 drop = ([] if KEEP_LD else [('ks', 'tb'), ('sa', 'tb'), ('sa', 'gc')]) + ([] if KEEP_EBS else [('en', 'passage')]) + ([] if KEEP_TL else [('ks', 'blanks')])
 for k, tb in drop:
@@ -116,6 +116,6 @@ if ACCT or WEB:
     i = s.rfind('</body>')
     s = s[:i] + '<script>' + acct + '</script>\n' + s[i:]
     log.append('계정 화면(웹앱)' if WEB else '계정 화면(claude.ai)')
-if not KEEP_EBS and 'PASSAGES' in s and "'11-3': `" in s: raise SystemExit('지문이 남았어요')
+if not KEEP_EBS and re.search(r"'\d+-\d+(?:~\d+)?': `", en): raise SystemExit('지문이 남았어요')
 open(out, 'w', encoding='utf-8').write(s)
 print('\n'.join(log)); print(len(s.encode()) // 1024, 'KB')

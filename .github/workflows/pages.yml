@@ -32,7 +32,7 @@ jobs:
       - name: 웹앱 만들기
         run: |
           mkdir -p _site/icons
-          python3 web/build_web.py study.html _site/index.html --web --keep-loaders
+          python3 web/build_web.py study.html _site/index.html --web --keep-loaders --keep-ebs
           cp web/sw.js web/manifest.webmanifest _site/
           cp web/icons/*.png _site/icons/
           touch _site/.nojekyll
