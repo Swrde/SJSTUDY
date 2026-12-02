@@ -73,6 +73,7 @@ ks = ks.replace('<p class="run">보인고 ', '<p class="run">')
 # 아래 메뉴(홈·랭킹·계정)는 앱에서만
 if WEB:
     shim = open(os.path.join(HERE, 'shim.js'), encoding='utf-8').read()
+    shim += '\n' + open(os.path.join(HERE, 'sync.js'), encoding='utf-8').read()   # 안드로이드 앱과 공부 기록 맞추기
     head = ('\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="mobile-web-app-capable" content="yes">'
             '\n<meta name="apple-mobile-web-app-status-bar-style" content="default">\n<meta name="apple-mobile-web-app-title" content="공부노트">'
             '\n<meta name="theme-color" content="#FFD54A">\n<link rel="manifest" href="manifest.webmanifest">'

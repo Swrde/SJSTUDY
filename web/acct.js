@@ -74,12 +74,18 @@
     try { if (window.__acctPaint) window.__acctPaint(); } catch (e) {}
     paint();
   }
+  var S = window.__webSync;
+  function rankErr() { try { return localStorage.getItem('__rank-err') || ''; } catch (e) { return ''; } }
+  window.__syncPaint = function () { var el = doc.getElementById('wa-sync'); if (el && S) el.textContent = S.status(); };
   function paint() {
     var me = A.me();
     place(!me);
     if (me) {
       box.innerHTML = '<h3>' + esc(me.name || me.id || '내 계정') + '(으)로 로그인됨</h3>' + (me.g ? '<p>구글 계정으로 로그인했어요.</p>' : '')
-        + '<p>랭킹에 내 진도 점수가 올라가요. 공부 기록은 이 기기에 저장돼요.</p>'
+        + '<p>랭킹에 내 진도 점수가 올라가요. 공부 기록은 계정에 저장돼서, 같은 계정으로 들어온 안드로이드 앱과 이어져요.</p>'
+        + '<div class="wa-msg wa-ok" id="wa-sync" role="status">' + esc(S ? S.status() : '') + '</div>'
+        + (S ? '<button type="button" class="wa-go wa-2" id="wa-sync-go">지금 기록 맞추기</button>' : '')
+        + (rankErr() ? '<div class="wa-msg" role="status">랭킹에 점수를 올리지 못했어요: ' + esc(rankErr()) + '</div>' : '')
         + (me.id ? (pwOpen
           ? '<form id="wa-pf" autocomplete="on"><h3>비밀번호 변경</h3><input type="text" name="username" autocomplete="username" value="' + esc(me.id) + '" hidden>'
             + '<label for="wa-cur">지금 비밀번호</label><input id="wa-cur" type="password" autocomplete="current-password">'
@@ -109,6 +115,7 @@
     if (e.target.closest('#wa-gg')) { var b = e.target.closest('#wa-gg'); b.disabled = true; b.lastChild.textContent = '구글로 가는 중…'; A.google(); return; }
     if (e.target.closest('#wa-pw-open')) { pwOpen = true; pwDone = false; paint(); var c = doc.getElementById('wa-cur'); if (c) c.focus(); return; }
     if (e.target.closest('#wa-pno')) { pwOpen = false; paint(); return; }
+    if (e.target.closest('#wa-sync-go')) { if (S) S.now(); window.__syncPaint(); return; }
     if (e.target.closest('#wa-out')) { A.logout(); mode = 'in'; pwOpen = pwDone = false; refresh(); }
   });
   box.addEventListener('submit', function (e) {
@@ -133,6 +140,7 @@
       refresh();
       try { if (window.__navShow) window.__navShow('home'); } catch (x) {}
       try { if (window.__rankPush) window.__rankPush(); } catch (x) {}
+      try { if (S) S.now(); } catch (x) {}
     }).catch(function (err) {
       go.disabled = false; msg.className = 'wa-msg'; msg.textContent = A.say(err);
     });
@@ -147,6 +155,7 @@
       refresh();
       try { if (window.__navShow) window.__navShow('home'); } catch (x) {}
       try { if (window.__rankPush) window.__rankPush(); } catch (x) {}
+      try { if (S) S.now(); } catch (x) {}
     }).catch(function (err) {
       paint(); var m2 = doc.getElementById('wa-msg'); if (m2) { m2.className = 'wa-msg'; m2.textContent = A.say(err); }
     });
