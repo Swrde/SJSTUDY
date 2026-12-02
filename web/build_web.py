@@ -100,14 +100,16 @@ if not KEEP_LD:
 if not KEEP_EBS:
     en = sub1(r'\nconst PASSAGES = \{.*?\n\};', '\nconst PASSAGES = {};', en, 'EBS 지문 전문')
     en = sub1(r'\nconst PQ = \[.*?\n\];', '\nconst PQ = [];', en, 'EBS 지문 문제')
-    en = sub1(r", passage: '지문 문제' \};", ' };', en, '지문 문제 모드')
+    en = sub1(r'\nconst NOTES = \{[^\n]*', '\nconst NOTES = {};', en, 'EBS 지문 정리')
+    en = sub1(r", passage: '지문 문제', notes: '지문 정리' \};", ' };', en, '지문 문제 모드')
     en = sub1(r'<button type="button" data-mode="passage" class="exam">지문 문제</button>', '', en, '지문 문제 단추')
+    en = sub1(r'<button type="button" data-mode="notes" class="exam">지문 정리</button>', '', en, '지문 정리 단추')
 
 s = ks + m_sa.group(1) + sa + m_sa.group(3) + s[m_sa.end():m_en.start()] + m_en.group(1) + en + m_en.group(3) + s[m_en.end():]
 if not KEEP_EBS:
     s = sub1(r'"en": "Day 46~60, 단어 450개와 EBS 지문 \d+개"', '"en": "Day 46~60, 단어 450개"', s, '홈 영어 범위 글')
-    s = sub1(r"passage: '지문 문제' \}", '}', s, '홈 영어 모드 이름')
-drop = ([] if KEEP_LD else [('ks', 'tb'), ('sa', 'tb'), ('sa', 'gc')]) + ([] if KEEP_EBS else [('en', 'passage')]) + ([] if KEEP_TL else [('ks', 'blanks')])
+    s = sub1(r"passage: '지문 문제', notes: '지문 정리' \}", '}', s, '홈 영어 모드 이름')
+drop = ([] if KEEP_LD else [('ks', 'tb'), ('sa', 'tb'), ('sa', 'gc')]) + ([] if KEEP_EBS else [('en', 'passage'), ('en', 'notes')]) + ([] if KEEP_TL else [('ks', 'blanks')])
 for k, tb in drop:
     s = sub1(r'(<button type="button" class="hchip" data-subj="%s" data-tab="%s")' % (k, tb), r'\1 hidden', s, '홈 바로가기 %s·%s' % (k, tb))
 s = sub1(r'<title>[^<]*</title>', '<title>서진이의 공부노트</title>', s, '제목')
