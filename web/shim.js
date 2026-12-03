@@ -67,7 +67,7 @@
     G_SETUP: '구글 로그인 설정이 아직 안 됐어요 (redirect_uri)',
     WRONG_CURRENT: '지금 비밀번호가 맞지 않아요', NO_ID: '구글로 만든 계정은 비밀번호가 없어요', PW_SAME: '지금과 다른 비밀번호를 넣어 주세요', PW_DIFF: '새 비밀번호가 서로 달라요',
     CREDENTIAL_TOO_OLD_LOGIN_AGAIN: '보안을 위해 로그아웃한 뒤 다시 로그인해서 해 주세요',
-    OPERATION_NOT_ALLOWED: '서버에서 이 로그인 방법이 꺼져 있어요', BAD_KEY: '서버 열쇠가 맞지 않아요'
+    PERMISSION_DENIED: '서버 규칙이 막았어요', OPERATION_NOT_ALLOWED: '서버에서 이 로그인 방법이 꺼져 있어요', BAD_KEY: '서버 열쇠가 맞지 않아요'
   };
 
   W.__webAcct = {
@@ -106,7 +106,8 @@
       a.it = r.idToken; a.rt = r.refreshToken || s.refreshToken || a.rt; a.exp = Date.now() + (+r.expiresIn || 3600) * 1000;
       store(a); return a;
     },
-    logout: function () { store(null); try { localStorage.removeItem('rank-sent'); } catch (e) {} }
+    logout: function () { store(null); try { localStorage.removeItem('rank-sent'); } catch (e) {} },
+    _tok: token, _db: DB   // 기록 맞추기(sync.js)가 써요
   };
 
   // 구글에서 돌아왔으면 (#id_token=…) Firebase 계정으로 바꿔요
@@ -138,7 +139,10 @@
         var m = { n: n, s: Math.max(0, Math.min(1000, Math.round((+score || 0) * 10) / 10)) };
         if (d) m.d = d; m.t = Date.now();
         return call(rankUrl('/' + encodeURIComponent(a.uid), a.it), { method: 'PUT', body: JSON.stringify(m) });
-      }).catch(function () { try { localStorage.removeItem('rank-sent'); } catch (e) {} });
+      }).then(function () { try { localStorage.removeItem('__rank-err'); } catch (e) {} }, function (e) {
+        // 못 올렸으면 다음에 다시 하고, 계정 화면에 까닭을 보여 줘요
+        try { localStorage.removeItem('rank-sent'); localStorage.setItem('__rank-err', W.__webAcct.say(e)); } catch (x) {}
+      });
     },
     rankLoad: function () {
       function done(m) { try { W.__rankGot && W.__rankGot(m); } catch (e) {} }

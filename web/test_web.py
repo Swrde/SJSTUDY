@@ -7,6 +7,10 @@ threading.Thread(target=srv.serve_forever, daemon=True).start()
 users = {'jsfriend@id.example.com': ('secret12', 'UIDJS')}
 ranks = {'UIDA': {'n': '철수', 's': 42.5, 'd': {'ks': 50, 'sa': 40, 'en': 37}, 't': 1}}
 puts = []
+# 기기끼리 맞추는 기록 users/{uid} (안드로이드 앱이 먼저 올려 둔 기록)
+import time
+def adoc(w): return {'v': 1, 'doc': json.dumps({'w': {k: {'v': v, 't': 100} for k, v in w.items()}, 'p': {'rmode': {'v': 'x', 'y': 's', 't': 5}}}), 'at': 1, 'dev': 'SM-S918N'}
+udb = {}; utag = {'n': 0}; uputs = []; force412 = {'n': 0}
 fails = []
 def ok(c, m):
     print(('  ✓ ' if c else '  ✗ ') + m)
@@ -35,6 +39,16 @@ def fb(route):
             users[e] = (b['password'], 'UIDNEW'); return send(200, {'localId': 'UIDNEW', 'idToken': 'IT2', 'refreshToken': 'RT2', 'expiresIn': '3600'})
     if 'firebasedatabase' in u:
         if 'auth=IT' not in u: return send(401, {'error': 'Permission denied'})
+        mu = re.search(r'/users/([^.]+)\.json', u)
+        if mu:
+            uid = mu.group(1); h = dict(H); h['ETag'] = 'E%d' % utag['n']; h['Access-Control-Expose-Headers'] = 'ETag'
+            if req.method == 'GET': return route.fulfill(status=200, headers=h, body=json.dumps(udb.get(uid)))
+            im = req.headers.get('if-match')
+            if force412['n'] or (im and im != 'E%d' % utag['n']):
+                force412['n'] = max(0, force412['n'] - 1); utag['n'] += 1
+                return route.fulfill(status=412, headers=H, body='{"error":"etag"}')
+            udb[uid] = json.loads(req.post_data); utag['n'] += 1; uputs.append(uid)
+            return send(200, udb[uid])
         if req.method == 'PUT':
             uid = re.search(r'/ranks/([^.]+)\.json', u).group(1); v = json.loads(req.post_data); ranks[uid] = v; puts.append((uid, v)); return send(200, v)
         return send(200, ranks)
@@ -58,6 +72,8 @@ with sync_playwright() as p:
         if tip: pg.click('.wa-ios button'); ok(pg.locator('.wa-ios').count() == 0, '안내 닫기')
         ok(pg.is_visible('#wa-gate') and pg.is_visible('#wa-gate #wa-id'), '로그인 전에는 로그인 화면이 앱을 덮음')
         ok(pg.evaluate("(function(){var e=document.elementFromPoint(innerWidth/2, innerHeight-30);return !!(e&&e.closest('#wa-gate'));})()"), '아래 메뉴를 누를 수 없음')
+        udb.clear(); udb['UIDJS'] = adoc({'and-only': '"폰에서 푼 것"', 'mix': '{"q1":1}'})
+        pg.evaluate("localStorage.setItem('web-pre', '\"web\"'); localStorage.setItem('mix', '{\"q2\":1}')")
         # 틀린 비밀번호
         pg.fill('#wa-id', 'JSfriend'); pg.fill('#wa-pw', 'wrong99'); pg.click('#wa-go'); pg.wait_for_timeout(400)
         ok('맞지 않아요' in pg.inner_text('#wa-msg'), '틀린 비밀번호 안내')
@@ -66,7 +82,28 @@ with sync_playwright() as p:
         ok(pg.is_visible('#nick-gate'), '닉네임이 없으면 닉네임 창')
         pg.fill('#ng-in', '서진'); pg.click('#ng-go'); pg.wait_for_timeout(600)
         ok(pg.is_hidden('#nick-gate'), '닉네임 정하면 창 닫힘')
+        # 기록 맞추기: 안드로이드 기록이 들어오고, 이 기기 기록도 계정에 올라감
+        ls = lambda k: pg.evaluate("localStorage.getItem(%s)" % json.dumps(k))
+        ok(ls('and-only') == '"폰에서 푼 것"' and json.loads(ls('mix'))['q1'] == 1 and json.loads(ls('mix'))['q2'] == 1, '안드로이드 기록이 웹앱에 들어옴 (객체는 안쪽끼리 합침) %s' % ls('mix'))
+        ok(ls('web-pre') == '"web"' and ls('__web-acct') is not None, '웹앱에 있던 기록은 그대로')
+        d = json.loads(udb['UIDJS']['doc'])
+        ok('web-pre' in d['w'] and 'and-only' in d['w'] and 'rmode' in d['p'] and 'app-theme' not in d['w'] and not any(k.startswith('__') for k in d['w']), '합친 기록을 계정에 올림 (잠금화면 설정은 그대로, 기기마다 값은 안 올림)')
+        ok(json.loads(d['w']['mix']['v']) == {'q1': 1, 'q2': 1}, '계정 기록도 합쳐짐')
+        # 안드로이드에서 또 풂 → 웹앱으로 돌아오면 받아 옴
+        d['w']['and-only'] = {'v': '"또 풂"', 't': int(time.time() * 1000)}; udb['UIDJS']['doc'] = json.dumps(d); utag['n'] += 1
+        n0 = len(uputs)
+        pg.evaluate("localStorage.setItem('web-new', '\"새것\"')")
+        force412['n'] = 1
+        pg.evaluate("window.__webSync.now()"); pg.wait_for_timeout(2500)
+        ok(ls('and-only') == '"또 풂"', '다른 기기에서 바뀐 기록을 받아 옴 (화면 다시 열기)')
+        d = json.loads(udb['UIDJS']['doc'])
+        ok(d['w'].get('web-new', {}).get('v') == '"새것"' and len(uputs) > n0, '이 기기에서 새로 푼 것도 올림 (그사이 다른 기기가 올렸으면 다시 해서)')
+        pg.evaluate("localStorage.removeItem('web-pre')"); pg.evaluate("window.__webSync.now()"); pg.wait_for_timeout(1200)
+        d = json.loads(udb['UIDJS']['doc'])
+        ok(d['w']['web-pre']['v'] is None, '지운 기록은 지워짐 표시로 올림')
         pg.click('#bnav [data-nav=acct]'); pg.wait_for_timeout(300)
+        ok('맞췄어요' in pg.inner_text('#wa-sync'), '계정 화면에 맞춘 때 (%s)' % pg.inner_text('#wa-sync'))
+        if dev: pg.screenshot(path='/tmp/claude-0/w/t/sync_acct.png')
         ok('jsfriend(으)로 로그인됨' in pg.inner_text('#wa-box'), '로그인됨 (안드로이드와 같은 아이디)')
         ok(pg.inner_text('#ha-t') == 'jsfriend', '계정 줄에 아이디')
         ok(any(u == 'UIDJS' for u, v in puts), '로그인하면 내 점수 올림 %s' % puts[-1:])
