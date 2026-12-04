@@ -13948,6 +13948,13 @@ window.__enApply = function (ev) {
 .ink-pop button[aria-pressed="true"] i { box-shadow: 0 0 0 2px var(--ik-bg), 0 0 0 4px var(--ik-sel); }
 .ink-ws button { width: 64px; border-radius: 999px; }
 .ink-ws button i { background: currentColor; box-shadow: none !important; }
+.ink-pop .ink-ps { width: 100%; height: auto; margin: 10px 0 0; padding: 10px 4px 0; border-radius: 0; border-top: 1px solid rgba(60, 60, 67, .15); justify-content: space-between; gap: 10px; color: inherit; font: inherit; font-size: 14px; }
+.ink-pop .ink-ps[aria-pressed], .ink-pop .ink-ps:active { background: transparent; }
+.ink-ps[hidden] { display: none !important; }
+.ink-ps b { position: relative; flex: 0 0 auto; width: 46px; height: 28px; border-radius: 99px; background: rgba(120, 120, 128, .32); transition: background-color .2s; }
+.ink-ps b::after { content: ''; position: absolute; left: 2px; top: 2px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 2px 5px rgba(0, 0, 0, .25); transition: transform .2s; }
+.ink-ps[aria-checked="true"] b { background: #34C759; }
+.ink-ps[aria-checked="true"] b::after { transform: translateX(18px); }
 .ink-tip { margin: 8px 0 0; font-size: 12px; line-height: 1.4; text-align: center; opacity: .7; }
 .ink-sep { width: 1px; height: 22px; margin: 0 3px; background: rgba(60, 60, 67, .22); }
 @media (prefers-color-scheme: dark) {
@@ -13975,7 +13982,7 @@ window.__enApply = function (ev) {
 <button type="button" id="ink-hide" aria-pressed="false" aria-label="필기 숨기기"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/><path class="ink-slash" d="M4 4l16 16"/></svg></button>
 <button type="button" id="ink-clear" aria-label="이 화면 필기 모두 지우기"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/></svg></button>
 </div>
-<div class="ink-pop" id="ink-pop" role="dialog" aria-label="색과 굵기" hidden><div class="ink-cols" id="ink-cols"></div><div class="ink-ws" id="ink-ws"></div><p class="ink-tip" id="ink-tip"></p></div>
+<div class="ink-pop" id="ink-pop" role="dialog" aria-label="색과 굵기" hidden><div class="ink-cols" id="ink-cols"></div><div class="ink-ws" id="ink-ws"></div><button type="button" class="ink-ps" id="ink-ps" role="switch" aria-checked="true"><span>세게 누를수록 굵게 (필압)</span><b></b></button><p class="ink-tip" id="ink-tip"></p></div>
 <button type="button" class="ink-fab" id="ink-fab" aria-pressed="false" aria-label="필기 모드 켜기"><span class="ink-i1"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></span><span class="ink-i2"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></span></button>
 <script>
 (function () {
@@ -13989,8 +13996,8 @@ window.__enApply = function (ev) {
               h: 'rgba(255, 214, 10, .45)', m: 'rgba(52, 199, 89, .36)', n: 'rgba(255, 55, 95, .3)', c: 'rgba(90, 200, 250, .4)' };
   var PENS = 'krbgop', HLS = 'hmnc', CS = PENS + HLS, PW = [0, 1.6, 2.6, 4.4], HW = [0, 11, 18, 26];
   var NAME = { k: '검정', r: '빨강', b: '파랑', g: '초록', o: '주황', p: '보라', h: '노랑', m: '연두', n: '분홍', c: '하늘' };
-  var pref = { pc: 'k', pw: 2, hc: 'h', hw: 2 };
-  try { var pf = JSON.parse(localStorage.getItem('__ink-pref') || 'null'); if (pf && PENS.indexOf(pf.pc) >= 0 && HLS.indexOf(pf.hc) >= 0) pref = pf; hidden = localStorage.getItem('__ink-hide') === '1'; } catch (e) {}
+  var pref = { pc: 'k', pw: 2, hc: 'h', hw: 2, ps: 1 };
+  try { var pf = JSON.parse(localStorage.getItem('__ink-pref') || 'null'); if (pf && PENS.indexOf(pf.pc) >= 0 && HLS.indexOf(pf.hc) >= 0) { pref = pf; if (pref.ps === undefined) pref.ps = 1; } hidden = localStorage.getItem('__ink-hide') === '1'; } catch (e) {}
   var SCENES = ['ks', 'sa', 'en'];
   function isHL(c) { return HLS.indexOf(c) >= 0; }
   function widthOf(s) { return (isHL(s.c) ? HW : PW)[s.wd || 2]; }
@@ -14011,7 +14018,7 @@ window.__enApply = function (ev) {
   function sceneDoc(k) {
     if (k === 'ks') return d;
     var w = d.getElementById(k + '-wrap'), f = w && w.querySelector('iframe');
-    try { return f && f.contentDocument && f.contentDocument.body ? f.contentDocument : null; } catch (e) { return null; }
+    try { var cd = f && f.contentDocument; return cd && cd.body && cd.URL !== 'about:blank' && cd.readyState !== 'loading' ? cd : null; } catch (e) { return null; }   // 틀이 다 열린 뒤에만
   }
   function frameOf(doc) { try { return doc === d ? null : doc.defaultView.frameElement; } catch (e) { return null; } }
 
@@ -14127,11 +14134,10 @@ window.__enApply = function (ev) {
   function detach(s) { if (s.el && s.el.parentNode) s.el.parentNode.removeChild(s.el); }
   // 칸을 찾아 붙이기 (틀이 아직 안 열렸거나 칸 글이 다시 그려졌으면 다음에 다시)
   function attach(s) {
-    if (!s.t || !s.t.isConnected) {
-      var doc = sceneDoc(s.sc); s.t = doc ? resolve(doc, s.ref) : null;
-      if (!s.t) { detach(s); return; }
-      if (s.el && s.el.ownerDocument !== s.t.ownerDocument) s.el = null;
-    }
+    var doc = sceneDoc(s.sc), nt = doc ? resolve(doc, s.ref) : null;   // 칸 순서가 늦게 바뀌는 화면도 있어서 매번 다시 찾는다
+    if (nt !== s.t) s.t = nt;
+    if (!s.t) { detach(s); return; }
+    if (s.el && s.el.ownerDocument !== s.t.ownerDocument) { detach(s); s.el = null; }
     if (!s.el) mkPath(s);
     var g = layer(s.t);
     if (s.el.parentNode !== g) g.appendChild(s.el);
@@ -14272,7 +14278,7 @@ window.__enApply = function (ev) {
   function startStroke(e) {
     if (hidden) setHidden(false);
     var h = hit(e.clientX, e.clientY), t = target(h.el, h.doc), sc = h.doc === d ? 'ks' : (frameOf(h.doc) && frameOf(h.doc).parentNode && frameOf(h.doc).parentNode.id === 'en-wrap' ? 'en' : 'sa');
-    var hl = tool === 'hl', P = !hl && pv(e) > 0;
+    var hl = tool === 'hl', P = !hl && pref.ps && pv(e) > 0;   // 필압 끄면 늘 같은 굵기
     cur = { id: newId(), pid: e.pointerId, touch: e.pointerType === 'touch', c: hl ? pref.hc : pref.pc, wd: hl ? pref.hw : pref.pw, sc: sc, t: t, ref: refOf(t), w: t.clientWidth,
             p: local(t, e.clientX, e.clientY), pr: P ? [pv(e)] : null, el: null, k: 1, line: false, hold: [e.clientX, e.clientY], len: 0 };
     mkPath(cur); layer(t).appendChild(cur.el);
@@ -14408,13 +14414,15 @@ window.__enApply = function (ev) {
     d.getElementById('ink-ws').innerHTML = [1, 2, 3].map(function (w) {
       var px = hl ? [0, 8, 13, 19][w] : [0, 4, 7, 11][w];
       return '<button type="button" data-w="' + w + '" aria-pressed="' + (w === ww) + '" aria-label="' + ['', '가늘게', '보통', '굵게'][w] + '" style="color:' + swatch(cc) + '"><i style="width:' + (hl ? 34 : px) + 'px;height:' + px + 'px;border-radius:' + (hl ? 3 : 99) + 'px"></i></button>'; }).join('');
-    d.getElementById('ink-tip').textContent = hl ? '거의 가로로 그으면 반듯한 줄이 돼요' : '끝에서 잠깐 멈추면 곧은 선 · 펜은 세게 누를수록 굵게';
+    var ps = d.getElementById('ink-ps'); ps.hidden = hl; ps.setAttribute('aria-checked', pref.ps ? 'true' : 'false');
+    d.getElementById('ink-tip').textContent = hl ? '거의 가로로 그으면 반듯한 줄이 돼요' : '끝에서 잠깐 멈추면 곧은 선이 돼요';
     pop.hidden = false;
   }
   function savePref() { try { localStorage.setItem('__ink-pref', JSON.stringify(pref)); } catch (e) {} }
   pop.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('button'); if (!b) return;
     var hl = pop.classList.contains('hl');
+    if (b.id === 'ink-ps') { pref.ps = pref.ps ? 0 : 1; savePref(); openPop(false); return; }
     if (b.getAttribute('data-c')) { if (hl) pref.hc = b.getAttribute('data-c'); else pref.pc = b.getAttribute('data-c'); }
     if (b.getAttribute('data-w')) { if (hl) pref.hw = +b.getAttribute('data-w'); else pref.pw = +b.getAttribute('data-w'); pop.hidden = true; }
     savePref(); paintBar(); if (!pop.hidden) openPop(hl);
