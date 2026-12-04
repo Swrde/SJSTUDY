@@ -25,7 +25,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.dep.outputs.page_url }}
+      url: ${{ steps.dep.outputs.page_url || steps.dep1.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
 
@@ -42,5 +42,13 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+      # 올린 파일이 GitHub에 바로 안 보이는 경우가 가끔 있어서(알려진 문제) 잠깐 기다렸다가, 실패하면 한 번 더
+      - run: sleep 20
+      - id: dep1
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - if: steps.dep1.outcome == 'failure'
+        run: sleep 60
       - id: dep
+        if: steps.dep1.outcome == 'failure'
         uses: actions/deploy-pages@v4
