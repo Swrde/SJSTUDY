@@ -1017,7 +1017,7 @@ button.hw:active { transform: scale(.98); }
 .home > .home-in { padding-bottom: 92px; }
 .home > .home-in[hidden] { display: none; }
 .bnav { position: fixed; z-index: 8; left: 50%; bottom: 8px; transform: translateX(-50%);
-  width: min(340px, calc(100% - 32px)); box-sizing: border-box; display: flex; gap: 2px; padding: 5px; border-radius: 999px;
+  width: min(380px, calc(100% - 24px)); box-sizing: border-box; display: flex; gap: 2px; padding: 5px; border-radius: 999px;
   background: rgba(255, 255, 255, .62); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .95), inset 0 0 0 1px rgba(255, 255, 255, .7), 0 10px 30px rgba(16, 24, 48, .16), 0 1px 2px rgba(16, 24, 48, .06);
   -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); --n-on: rgba(118, 118, 128, .14); --n-ink: #3C3C43; --n-sel: #5E5CE6; }
 .bnav button { flex: 1 1 0; min-width: 0; min-height: 54px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
@@ -1097,6 +1097,51 @@ button.hw:active { transform: scale(.98); }
 .ac-name #rk-save { flex: none; min-height: 44px; padding: 0 16px; border: 0; border-radius: 12px; background: rgba(94, 92, 230, .92); color: #fff; font: inherit;
   font-size: 15px; font-weight: 600; cursor: pointer; }
 .ac-name .hw-s { font-size: 13px; color: var(--h-soft); }
+
+/* ── 공지 ── */
+.bnav button { position: relative; }
+.nt-dot { position: absolute; top: 7px; left: calc(50% + 7px); width: 8px; height: 8px; border-radius: 50%; background: #FF3B30;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, .85); }
+.nt-dot[hidden] { display: none; }
+.nt-home { flex-direction: row; align-items: center; gap: 12px; margin-bottom: 12px; }
+.nt-home[hidden] { display: none; }
+.nt-home .hw-i { flex: none; color: #FF3B30; }
+.nt-home .hw-x { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.nt-home .hw-t { font-size: 13px; font-weight: 600; color: var(--h-soft); }
+.nt-home .hw-s { font-size: 16px; font-weight: 600; color: var(--h-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nt-home .hgo { flex: none; }
+#nt-box { display: flex; flex-direction: column; gap: 12px; }
+.nt-card { padding: 16px 18px; display: flex; flex-direction: column; gap: 6px; color: var(--h-ink); }
+.nt-hd { display: flex; align-items: flex-start; gap: 8px; }
+.nt-hd b { flex: 1 1 auto; min-width: 0; font-size: 17px; font-weight: 700; line-height: 1.35; word-break: keep-all; overflow-wrap: anywhere; }
+.nt-tag { flex: none; margin-top: 2px; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
+.nt-tag.new { background: #FF3B30; color: #fff; }
+.nt-tag.pin { background: rgba(94, 92, 230, .16); color: var(--l-ks, #5E5CE6); }
+.nt-card time { font-size: 12.5px; color: var(--h-soft); font-variant-numeric: tabular-nums; }
+.nt-b { margin: 4px 0 0; font-size: 15px; line-height: 1.6; white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; }
+.nt-b:empty { display: none; }
+.nt-b a { color: var(--l-ks, #5E5CE6); }
+.nt-ad { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+.nt-ad button, .nt-sub { min-height: 34px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--h-fill); box-shadow: inset 0 0 0 1px var(--h-fill-rim);
+  color: var(--h-ink); font: inherit; font-size: 13.5px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.nt-ad button.warn { background: #FF3B30; color: #fff; box-shadow: none; }
+.nt-msg { margin: 0; padding: 24px 8px; font-size: 14px; line-height: 1.5; color: var(--h-soft); text-align: center; word-break: keep-all; }
+.nt-form { padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; color: var(--h-ink); margin-bottom: 12px; }
+.nt-form[hidden] { display: none; }
+.nt-form h3 { margin: 0; font-size: 15px; font-weight: 600; }
+.nt-form input:not([type]), .nt-form textarea { width: 100%; box-sizing: border-box; padding: 11px 12px; border: 0; border-radius: 12px; background: var(--h-fill);
+  box-shadow: inset 0 0 0 1px var(--h-fill-rim); color: var(--h-ink); font: inherit; font-size: 16px; }
+.nt-form textarea { resize: vertical; min-height: 110px; line-height: 1.5; }
+.nt-pinl { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--h-soft); }
+.nt-pinl input { width: 18px; height: 18px; margin: 0; accent-color: #5E5CE6; }
+.nt-row { display: flex; justify-content: flex-end; gap: 8px; }
+.nt-row [hidden] { display: none; }
+#nt-go { min-height: 44px; padding: 0 20px; border: 0; border-radius: 12px; background: rgba(94, 92, 230, .92); color: #fff; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+#nt-go:disabled { opacity: .5; }
+.nt-fmsg { margin: 0; font-size: 13.5px; color: var(--h-soft); }
+.nt-fmsg.bad { color: #FF453A; }
+.nt-fmsg[hidden] { display: none; }
+.nt-who { margin: 0; font-size: 12px; color: var(--h-soft); }
 </style>
 </head>
 <body class="lv1">
@@ -5942,6 +5987,16 @@ button.hw:active { transform: scale(.98); }
 <div class="glass hw home-mode" role="group" aria-labelledby="hm-l"><span class="hw-i"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></span><span class="hw-t" id="hm-l">화면</span><div class="hm-seg"><button type="button" data-theme-set="auto" aria-pressed="true">자동</button><button type="button" data-theme-set="light" aria-pressed="false">라이트</button><button type="button" data-theme-set="dark" aria-pressed="false">다크</button></div></div>
 </div>
 </div>
+<div class="home-in hv" id="v-notice" data-view="notice" hidden>
+<header class="home-h"><p class="home-d">앱 소식과 알림</p><h2 class="home-t">공지</h2></header>
+<section class="glass nt-form" id="nt-form" hidden><h3 id="nt-fh">공지 쓰기</h3>
+<input id="nt-t" maxlength="60" autocomplete="off" placeholder="제목">
+<textarea id="nt-b" maxlength="2000" rows="5" placeholder="내용 (링크도 쓸 수 있어요)"></textarea>
+<label class="nt-pinl"><input type="checkbox" id="nt-pin"> 맨 위에 고정</label>
+<div class="nt-row"><button type="button" id="nt-cancel" class="nt-sub" hidden>그만 고치기</button><button type="button" id="nt-go">올리기</button></div>
+<p class="nt-fmsg" id="nt-fmsg" hidden></p><p class="nt-who">관리자 계정에만 보이는 칸이에요.</p></section>
+<div id="nt-box"></div>
+</div>
 <div class="home-in hv" id="v-rank" data-view="rank" hidden>
 <header class="home-h"><p class="home-d">시험 범위 진도가 높은 순서</p><h2 class="home-t">랭킹</h2></header>
 <section class="glass rk-me" id="rk-me"></section>
@@ -5959,6 +6014,7 @@ button.hw:active { transform: scale(.98); }
 </div>
 <nav class="bnav" id="bnav" aria-label="아래 메뉴">
 <button type="button" data-nav="home" aria-current="page"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-6h-6v6H5.5A1.5 1.5 0 0 1 4 19z"/></svg><span>홈</span></button>
+<button type="button" data-nav="notice" aria-current="false"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg><span>공지</span><i class="nt-dot" hidden></i></button>
 <button type="button" data-nav="rank" aria-current="false"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 4h9v5a4.5 4.5 0 0 1-9 0z"/><path d="M7.5 6H4.5a3 3 0 0 0 3 4M16.5 6h3a3 3 0 0 1-3 4"/><path d="M12 13.5V17M8.5 20.5h7M9.5 17h5v3.5h-5z"/></svg><span>랭킹</span></button>
 <button type="button" data-nav="acct" aria-current="false"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0"/></svg><span>계정</span></button>
 </nav>
@@ -13709,8 +13765,8 @@ window.__enApply = function (ev) {
   var doc = document, home = doc.getElementById('home'), nav = doc.getElementById('bnav');
   if (!home || !nav) return;
   var B = window.AppBridge, cur = 'home', tm = null, last = null;
-  var views = { home: home.querySelector('.home-in:not(.hv)'), rank: doc.getElementById('v-rank'), acct: doc.getElementById('v-acct') };
-  var TITLE = { home: '서진이의 공부노트', rank: '랭킹', acct: '계정' };
+  var views = { home: home.querySelector('.home-in:not(.hv)'), notice: doc.getElementById('v-notice'), rank: doc.getElementById('v-rank'), acct: doc.getElementById('v-acct') };
+  var TITLE = { home: '서진이의 공부노트', notice: '공지', rank: '랭킹', acct: '계정' };
   var bar = home.querySelector('.home-bar span');
   function get(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
   function put(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -13843,7 +13899,8 @@ window.__enApply = function (ev) {
     [].forEach.call(nav.querySelectorAll('[data-nav]'), function (b) { b.setAttribute('aria-current', b.getAttribute('data-nav') === v ? 'page' : 'false'); });
     if (bar) bar.textContent = TITLE[v];
     home.scrollTop = 0; home.classList.remove('scrolled');
-    if (v === 'rank') loadRank();
+    if (v === 'notice') { if (window.__ntOpen) window.__ntOpen(); }
+    else if (v === 'rank') loadRank();
     else if (v === 'acct') paintAcct();
     else if (window.__homePaint) window.__homePaint();
   }
@@ -13854,6 +13911,146 @@ window.__enApply = function (ev) {
     if (e.target.closest('#rk-re')) loadRank();
     else if (e.target.closest('[data-rk-login]')) { try { B.openAccount(); } catch (x) {} }
   });
+})();
+
+(function () {
+  var doc = document, home = doc.getElementById('home'), nav = doc.getElementById('bnav'), view = doc.getElementById('v-notice');
+  if (!home || !nav || !view) return;
+  var B = window.AppBridge, DB = 'https://sjstudy-81ce3-default-rtdb.asia-southeast1.firebasedatabase.app';
+  var hh = home.querySelector('.home-in:not(.hv) > .home-h');
+  if (hh && !doc.getElementById('nt-home')) hh.insertAdjacentHTML('afterend', '<button type="button" class="glass hw nt-home" id="nt-home" hidden><span class="hw-i"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg></span><span class="hw-x"><span class="hw-t">새 공지</span><span class="hw-s" id="nt-home-s"></span></span><span class="hgo"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9.5 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>');
+  var list = [], loadedAt = 0, editing = null, delArm = null, busy = false;
+  function get(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
+  function put(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function link(s) { return esc(s).replace(/https?:\/\/[^\s<"]+/g, function (u) { return '<a href="' + u + '" target="_blank" rel="noopener">' + u + '</a>'; }); }
+  function admin() { return get('__hq-on', 0) === 1; }
+  function seen() { var v = +get('nt-seen', 0); return isFinite(v) ? v : 0; }
+  function newest() { var m = 0; list.forEach(function (x) { if (x.at > m) m = x.at; }); return m; }
+  function norm(obj) {
+    var a = [];
+    if (obj && typeof obj === 'object') for (var id in obj) {
+      var e = obj[id]; if (!e || typeof e !== 'object' || typeof e.t !== 'string') continue;
+      a.push({ id: id, t: e.t.slice(0, 60), b: typeof e.b === 'string' ? e.b.slice(0, 2000) : '', at: +e.at || 0, pin: e.pin === true });
+    }
+    a.sort(function (p, q) { return (q.pin - p.pin) || (q.at - p.at); });
+    return a;
+  }
+  function day(ms) {
+    if (!ms) return '';
+    var d = new Date(ms), now = new Date(), s = (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
+    if (d.getFullYear() !== now.getFullYear()) s = d.getFullYear() + '년 ' + s;
+    return s + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+  }
+  // 빨간 점과 홈의 '새 공지' 칸
+  function badge() {
+    var s = seen(), un = list.filter(function (x) { return x.at > s; });
+    var dot = nav.querySelector('.nt-dot'); if (dot) dot.hidden = !un.length;
+    var hb = doc.getElementById('nt-home');
+    if (hb) {
+      un.sort(function (p, q) { return q.at - p.at; });
+      hb.hidden = !un.length;
+      if (un.length) doc.getElementById('nt-home-s').textContent = un[0].t + (un.length > 1 ? ' 외 ' + (un.length - 1) + '개' : '');
+    }
+  }
+  function isOpen() { return !view.hidden && !home.hidden; }
+  function paint(err) {
+    var box = doc.getElementById('nt-box'), s = +(view.getAttribute('data-seen') || seen()), ad = admin();
+    doc.getElementById('nt-form').hidden = !ad;
+    var h = '';
+    if (err) h += '<p class="nt-msg" data-code="' + err + '">' + ({
+      network: '인터넷 연결을 확인해 주세요.', rules: '공지 서버 설정이 아직 안 됐어요.', server: '지금은 공지를 불러오지 못했어요.', loading: '공지를 불러오는 중이에요…'
+    }[err] || '공지를 불러오지 못했어요.') + '</p>';
+    if (!list.length && !err) h = '<p class="nt-msg">아직 공지가 없어요.</p>';
+    h += list.map(function (x) {
+      var tag = x.at > s ? '<span class="nt-tag new">새 글</span>' : x.pin ? '<span class="nt-tag pin">고정</span>' : '';
+      var adm = ad ? '<div class="nt-ad"><button type="button" data-nt-edit="' + esc(x.id) + '">고치기</button><button type="button" data-nt-del="' + esc(x.id) + '"'
+        + (delArm === x.id ? ' class="warn">한 번 더 누르면 지워요' : '>지우기') + '</button></div>' : '';
+      return '<section class="glass nt-card" data-id="' + esc(x.id) + '"><div class="nt-hd"><b>' + esc(x.t) + '</b>' + tag + '</div>'
+        + '<time>' + day(x.at) + '</time><p class="nt-b">' + link(x.b) + '</p>' + adm + '</section>';
+    }).join('');
+    box.innerHTML = h;
+  }
+  window.__ntGot = function (js) {
+    var r = null; try { r = typeof js === 'string' ? JSON.parse(js) : js; } catch (e) {}
+    if (r && r.ok) { list = norm(r.list); loadedAt = Date.now(); put('__nt-cache', r.list || {}); }
+    badge();
+    if (isOpen()) { paint(r && r.ok ? '' : ((r && r.error) || 'server')); markSeen(); }
+  };
+  function load() {
+    if (B && typeof B.noticeLoad === 'function') { try { B.noticeLoad(); return; } catch (e) {} }
+    if (!B || typeof fetch !== 'function') { window.__ntGot({ error: 'server' }); return; }   // 앱 밖(브라우저)에선 안 받아요
+    fetch(DB + '/notices.json', { cache: 'no-store' }).then(function (r) {
+      if (!r.ok) throw new Error(r.status === 401 || r.status === 403 ? 'rules' : 'server');
+      return r.json();
+    }).then(function (j) { window.__ntGot({ ok: true, list: j }); }, function (e) {
+      window.__ntGot({ error: e && (e.message === 'rules' || e.message === 'server') ? e.message : 'network' });
+    });
+  }
+  function markSeen() { var n = newest(); if (n > seen()) { put('nt-seen', n); try { if (window.__appSave) window.__appSave(); } catch (e) {} } badge(); }
+  // 공지 화면을 열 때 (rank.py의 show가 불러요)
+  window.__ntOpen = function () {
+    view.setAttribute('data-seen', seen());   // 이번에 열 때까지 안 본 글은 '새 글'로 보여요
+    delArm = null;
+    paint(loadedAt ? '' : 'loading');
+    markSeen(); load();
+  };
+  // ── 관리자: 쓰기 · 고치기 · 지우기 ──
+  function fmsg(t, bad) { var m = doc.getElementById('nt-fmsg'); m.hidden = !t; m.textContent = t || ''; m.className = 'nt-fmsg' + (bad ? ' bad' : ''); }
+  function resetForm() {
+    editing = null; doc.getElementById('nt-t').value = ''; doc.getElementById('nt-b').value = ''; doc.getElementById('nt-pin').checked = false;
+    doc.getElementById('nt-fh').textContent = '공지 쓰기'; doc.getElementById('nt-go').textContent = '올리기'; doc.getElementById('nt-cancel').hidden = true;
+  }
+  var ERR = { rules: '이 계정은 공지를 쓸 수 없어요. Firebase 규칙을 확인해 주세요.', login: '로그인이 풀렸어요. 다시 로그인해 주세요.',
+    network: '인터넷 연결을 확인해 주세요.', bad: '제목을 써 주세요.', old: '앱을 업데이트하면 여기서 공지를 쓸 수 있어요.', server: '지금은 서버에 닿지 않아요. 조금 뒤에 다시 해 주세요.' };
+  var after = null;
+  window.__ntDone = function (js) {
+    var r = null; try { r = typeof js === 'string' ? JSON.parse(js) : js; } catch (e) {}
+    busy = false; doc.getElementById('nt-go').disabled = false;
+    var f = after; after = null;
+    if (r && r.ok) { if (f) f(); load(); }
+    else fmsg(ERR[(r && r.error) || 'server'] || ERR.server, true);
+  };
+  function canWrite() { return B && typeof B.noticeSave === 'function' && typeof B.noticeDel === 'function'; }
+  doc.getElementById('nt-go').addEventListener('click', function () {
+    if (busy) return;
+    var t = doc.getElementById('nt-t').value.trim().slice(0, 60), b = doc.getElementById('nt-b').value.trim().slice(0, 2000);
+    if (!t) { fmsg(ERR.bad, true); doc.getElementById('nt-t').focus(); return; }
+    if (!canWrite()) { fmsg(ERR.old, true); return; }
+    var old = editing && list.filter(function (x) { return x.id === editing; })[0];
+    var id = editing || ('n' + Date.now().toString(36));
+    var data = { t: t, b: b, at: old ? old.at : Date.now(), pin: doc.getElementById('nt-pin').checked };
+    if (data.at > seen() && !old) put('nt-seen', data.at);   // 내가 쓴 글은 '새 글'로 안 보여요
+    busy = true; doc.getElementById('nt-go').disabled = true; fmsg('올리는 중이에요…');
+    var was = !!editing;
+    after = function () { resetForm(); fmsg(was ? '고쳤어요.' : '올렸어요. 친구들 앱에 보여요.'); };
+    try { B.noticeSave(id, JSON.stringify(data)); } catch (e) { window.__ntDone({ error: 'server' }); }
+  });
+  doc.getElementById('nt-cancel').addEventListener('click', function () { resetForm(); fmsg(''); });
+  view.addEventListener('click', function (e) {
+    var ed = e.target.closest('[data-nt-edit]'), dl = e.target.closest('[data-nt-del]');
+    if (ed) {
+      var x = list.filter(function (y) { return y.id === ed.getAttribute('data-nt-edit'); })[0]; if (!x) return;
+      editing = x.id; doc.getElementById('nt-t').value = x.t; doc.getElementById('nt-b').value = x.b; doc.getElementById('nt-pin').checked = x.pin;
+      doc.getElementById('nt-fh').textContent = '공지 고치기'; doc.getElementById('nt-go').textContent = '고치기'; doc.getElementById('nt-cancel').hidden = false;
+      fmsg(''); home.scrollTop = 0; doc.getElementById('nt-t').focus();
+    } else if (dl) {
+      var id = dl.getAttribute('data-nt-del');
+      if (delArm !== id) { delArm = id; paint(''); return; }   // 두 번 눌러야 지워요
+      delArm = null;
+      if (!canWrite()) { fmsg(ERR.old, true); return; }
+      if (busy) return; busy = true; fmsg('지우는 중이에요…');
+      after = function () { if (editing === id) resetForm(); fmsg('지웠어요.'); };
+      try { B.noticeDel(id); } catch (x) { window.__ntDone({ error: 'server' }); }
+    }
+  });
+  // 홈의 '새 공지' 칸 → 공지 탭
+  var hb = doc.getElementById('nt-home');
+  if (hb) hb.addEventListener('click', function () { var b = nav.querySelector('[data-nav="notice"]'); if (b) b.click(); });
+  // 처음엔 저장해 둔 공지로 점을 그리고, 조금 뒤 서버에서 새로 받아요. 앱으로 돌아올 때도 10분이 지났으면 다시.
+  list = norm(get('__nt-cache', {})); badge();
+  setTimeout(load, 1800);
+  doc.addEventListener('visibilitychange', function () { if (doc.visibilityState === 'visible' && Date.now() - loadedAt > 600000) load(); });
 })();
 </script>
 <script>(function () {
@@ -14221,7 +14418,7 @@ html.vt-pop::view-transition-new(root) { animation: vt-in-l .42s cubic-bezier(.3
   }
 
   /* 아래 메뉴: 화면은 옆으로 살짝 밀기(B), 알약은 늘었다 줄며 옮겨 감(C) */
-  var nav = doc.getElementById('bnav'), ORDER = ['home', 'rank', 'acct'];
+  var nav = doc.getElementById('bnav'), ORDER = ['home', 'notice', 'rank', 'acct'];
   function curNav() { var b = nav && nav.querySelector('[aria-current="page"]'); return b ? b.getAttribute('data-nav') : 'home'; }
   function navPill(a, b) {
     if (A.calm() || !a || !b || a === b) return;

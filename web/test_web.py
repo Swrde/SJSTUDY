@@ -7,6 +7,7 @@ threading.Thread(target=srv.serve_forever, daemon=True).start()
 users = {'jsfriend@id.example.com': ('secret12', 'UIDJS')}
 ranks = {'UIDA': {'n': '철수', 's': 42.5, 'd': {'ks': 50, 'sa': 40, 'en': 37}, 't': 1}}
 puts = []
+notices = {'n1': {'t': '공지 탭이 생겼어요', 'b': '여기서 소식을 봐요', 'at': 5}}; nputs = []
 # 기기끼리 맞추는 기록 users/{uid} (안드로이드 앱이 먼저 올려 둔 기록)
 import time
 def adoc(w): return {'v': 1, 'doc': json.dumps({'w': {k: {'v': v, 't': 100} for k, v in w.items()}, 'p': {'rmode': {'v': 'x', 'y': 's', 't': 5}}}), 'at': 1, 'dev': 'SM-S918N'}
@@ -38,6 +39,12 @@ def fb(route):
             if e in users: return send(400, {'error': {'message': 'EMAIL_EXISTS'}})
             users[e] = (b['password'], 'UIDNEW'); return send(200, {'localId': 'UIDNEW', 'idToken': 'IT2', 'refreshToken': 'RT2', 'expiresIn': '3600'})
     if 'firebasedatabase' in u:
+        mn = re.search(r'/notices(?:/([^.]+))?\.json', u)
+        if mn:   # 공지: 누구나 읽기, 쓰기는 로그인(진짜 서버는 관리자만)
+            if req.method == 'GET': return send(200, notices)
+            if 'auth=IT' not in u: return send(401, {'error': 'Permission denied'})
+            if req.method == 'DELETE': notices.pop(mn.group(1), None); nputs.append(('del', mn.group(1))); return send(200, None)
+            v = json.loads(req.post_data); notices[mn.group(1)] = v; nputs.append((mn.group(1), v)); return send(200, v)
         if 'auth=IT' not in u: return send(401, {'error': 'Permission denied'})
         mu = re.search(r'/users/([^.]+)\.json', u)
         if mu:
@@ -112,6 +119,14 @@ with sync_playwright() as p:
         pg.click('#bnav [data-nav=rank]'); pg.wait_for_timeout(600)
         t = pg.inner_text('#rk-box')
         ok('철수' in t and '서진' in t, '랭킹에 안드로이드 친구와 나 함께')
+        # 공지: 읽기, 관리자면 쓰기
+        pg.evaluate("localStorage.setItem('__hq-on', '0')")   # 가짜 서버는 qstat도 읽혀서 관리자로 보여요
+        pg.click('#bnav [data-nav=notice]'); pg.wait_for_timeout(600)
+        ok('공지 탭이 생겼어요' in pg.inner_text('#nt-box') and pg.is_hidden('#nt-form'), '공지 탭에 공지 보임 (친구는 쓰기 칸 없음)')
+        pg.evaluate("localStorage.setItem('__hq-on', '1')"); pg.click('#bnav [data-nav=home]'); pg.click('#bnav [data-nav=notice]'); pg.wait_for_timeout(400)
+        pg.fill('#nt-t', '웹에서 쓴 공지'); pg.click('#nt-go'); pg.wait_for_timeout(1000)
+        ok(nputs and nputs[-1][1]['t'] == '웹에서 쓴 공지' and '웹에서 쓴 공지' in pg.inner_text('#nt-box'), '관리자는 웹앱에서도 공지 쓰기 %s' % nputs[-1:])
+        pg.evaluate("localStorage.setItem('__hq-on', '0')")
         # 다시 열어도 로그인 유지
         pg.reload(); pg.wait_for_timeout(1500)
         pg.click('#bnav [data-nav=acct]'); pg.wait_for_timeout(300)

@@ -129,6 +129,26 @@
     W.__webAcct.pending.catch(function () {});   // 결과는 계정 화면(acct.js)이 받아서 보여 줘요
   })();
 
+  function noticeWrite(id, json) {
+    function done(m) { try { W.__ntDone && W.__ntDone(m); } catch (e) {} }
+    if (!/^[A-Za-z0-9_-]{1,40}$/.test(String(id || ''))) { done({ error: 'bad' }); return; }
+    var body = null;
+    if (json != null) {
+      var d = null; try { d = JSON.parse(json); } catch (e) {}
+      var t = d && typeof d.t === 'string' ? d.t.trim().slice(0, 60) : '';
+      if (!t || typeof d.at !== 'number') { done({ error: 'bad' }); return; }
+      body = { t: t, b: typeof d.b === 'string' ? d.b.trim().slice(0, 2000) : '', at: Math.round(d.at) };
+      if (d.pin === true) body.pin = true;
+    }
+    if (!load()) { done({ error: 'login' }); return; }
+    token().then(function (a) {
+      var u = DB + '/notices/' + id + '.json?auth=' + encodeURIComponent(a.it);
+      return call(u, body ? { method: 'PUT', body: JSON.stringify(body) } : { method: 'DELETE' });
+    }).then(function () { done({ ok: true }); }, function (e) {
+      var c = e && e.code;
+      done({ error: c === 'NETWORK' ? 'network' : c === 'PERMISSION_DENIED' ? 'rules' : LOGOUT[c] ? 'login' : 'server' });
+    });
+  }
   function rankUrl(path, it) { return DB + '/ranks' + path + '.json?auth=' + encodeURIComponent(it); }
   W.AppBridge = {
     rankSubmit: function (name, score, detail) {
@@ -193,6 +213,16 @@
         done({ error: c === 'NETWORK' ? 'network' : c === 'PERMISSION_DENIED' ? 'rules' : LOGOUT[c] ? 'login' : 'server' });
       });
     },
+    // 공지: notices/{id} {t, b, at, pin}. 누구나 읽고, 쓰기는 관리자만 (Firebase 규칙)
+    noticeLoad: function () {
+      function done(m) { try { W.__ntGot && W.__ntGot(m); } catch (e) {} }
+      call(DB + '/notices.json', { method: 'GET', cache: 'no-store' }).then(function (list) { done({ ok: true, list: list || {} }); }, function (e) {
+        var c = e && e.code;
+        done({ error: c === 'NETWORK' ? 'network' : c === 'PERMISSION_DENIED' ? 'rules' : 'server' });
+      });
+    },
+    noticeSave: function (id, json) { noticeWrite(id, json); },
+    noticeDel: function (id) { noticeWrite(id, null); },
     // 계정 칸 (홈의 계정 줄과 계정 화면): 아래 web_acct.js가 그려요
     openAccount: function () { try { W.__navShow && W.__navShow('acct'); } catch (e) {} },
     accountLine: function () {
