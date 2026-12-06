@@ -13936,33 +13936,15 @@ html.vt-pop::view-transition-new(root) { animation: vt-in-l .42s cubic-bezier(.3
   }
   window.__anim = { an: an, calm: calm, SPRING: SPRING, SOFT: SOFT, OUT: OUT, ZOOM: ZOOM };
 
-  /* ── 누름: 누른 자리에서 빛 물결 + 살짝 눌림 (C) ── */
+  /* ── 누름: 살짝 눌림 (C). 빛 물결(흰 박스)은 2026-12-06 JS 요청으로 뺌 ── */
   var PRESS = 'button, [role="button"], [role="tab"], [role="radio"], .hchip, .opt, label.btn';
-  var held = null, rip = null;
+  var held = null;
   doc.addEventListener('pointerdown', function (e) {
     if (calm() || (e.button && e.button !== 0)) return;
     var el = e.target.closest && e.target.closest(PRESS);
     if (!el || el.disabled || el.getAttribute('aria-disabled') === 'true' || el.closest('[data-noanim]')) return;
     var r = el.getBoundingClientRect();
     if (r.width < 8 || r.height < 8 || r.height > 260) return;
-    var cs = getComputedStyle(el), lay = doc.createElement('span'), dot = doc.createElement('span');
-    var d = Math.max(r.width, r.height) * 2.2;
-    lay.style.cssText = 'position:fixed;left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px;overflow:hidden;pointer-events:none;z-index:2147483000;border-radius:' + cs.borderRadius + ';color:' + cs.color;
-    dot.style.cssText = 'position:absolute;border-radius:50%;width:' + d + 'px;height:' + d + 'px;left:' + (e.clientX - r.left - d / 2) + 'px;top:' + (e.clientY - r.top - d / 2) + 'px;background:radial-gradient(circle,rgba(127,127,127,.32),rgba(127,127,127,0) 70%);background:radial-gradient(circle,color-mix(in srgb,currentColor 30%,transparent),transparent 70%)';
-    lay.appendChild(dot); (doc.body || doc.documentElement).appendChild(lay);
-    var a = an(dot, [{ transform: 'scale(.05)', opacity: 1 }, { transform: 'scale(1)', opacity: 0 }], 650, 'cubic-bezier(.1,.6,.3,1)');
-    if (!a) { lay.remove(); return; }
-    // 화면을 올리고 내려도 물결이 버튼에 붙어 있게: 매 프레임 버튼 자리를 다시 읽음
-    var alive = true, x0 = r.left, y0 = r.top;
-    var follow = function () {
-      if (!alive) return;
-      var q = el.getBoundingClientRect();
-      if (q.left !== x0 || q.top !== y0) { x0 = q.left; y0 = q.top; lay.style.left = q.left + 'px'; lay.style.top = q.top + 'px'; }
-      requestAnimationFrame(follow);
-    };
-    if (window.requestAnimationFrame) requestAnimationFrame(follow);
-    a.onfinish = a.oncancel = function () { alive = false; lay.remove(); if (rip === lay) rip = null; };
-    rip = lay; rip.__a = a;
     held = el;
     el.__pa = an(el, [{ transform: 'scale(1)' }, { transform: 'scale(.97)' }], 140, 'ease-out', { fill: 'forwards', composite: 'add' });
   }, true);
@@ -13972,8 +13954,7 @@ html.vt-pop::view-transition-new(root) { animation: vt-in-l .42s cubic-bezier(.3
     an(el, [{ transform: 'scale(.97)' }, { transform: 'scale(1)' }], 260, OUT, { composite: 'add' });
   }
   doc.addEventListener('pointerup', release, true);
-  // 누른 채로 화면을 밀면(스크롤) 브라우저가 pointercancel을 보냄 → 물결을 바로 지움
-  doc.addEventListener('pointercancel', function () { release(); if (rip && rip.__a) { try { rip.__a.cancel(); } catch (x) {} } }, true);
+  doc.addEventListener('pointercancel', release, true);
 
   /* ── 탭: 알약이 늘었다 줄며 옮겨 가고 내용이 옆에서 들어옴 (C) ── */
   var TAB = '[role="tab"], #modes > button[data-mode]';
@@ -14075,33 +14056,15 @@ html.vt-pop::view-transition-new(root) { animation: vt-in-l .42s cubic-bezier(.3
   }
   window.__anim = { an: an, calm: calm, SPRING: SPRING, SOFT: SOFT, OUT: OUT, ZOOM: ZOOM };
 
-  /* ── 누름: 누른 자리에서 빛 물결 + 살짝 눌림 (C) ── */
+  /* ── 누름: 살짝 눌림 (C). 빛 물결(흰 박스)은 2026-12-06 JS 요청으로 뺌 ── */
   var PRESS = 'button, [role="button"], [role="tab"], [role="radio"], .hchip, .opt, label.btn';
-  var held = null, rip = null;
+  var held = null;
   doc.addEventListener('pointerdown', function (e) {
     if (calm() || (e.button && e.button !== 0)) return;
     var el = e.target.closest && e.target.closest(PRESS);
     if (!el || el.disabled || el.getAttribute('aria-disabled') === 'true' || el.closest('[data-noanim]')) return;
     var r = el.getBoundingClientRect();
     if (r.width < 8 || r.height < 8 || r.height > 260) return;
-    var cs = getComputedStyle(el), lay = doc.createElement('span'), dot = doc.createElement('span');
-    var d = Math.max(r.width, r.height) * 2.2;
-    lay.style.cssText = 'position:fixed;left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px;overflow:hidden;pointer-events:none;z-index:2147483000;border-radius:' + cs.borderRadius + ';color:' + cs.color;
-    dot.style.cssText = 'position:absolute;border-radius:50%;width:' + d + 'px;height:' + d + 'px;left:' + (e.clientX - r.left - d / 2) + 'px;top:' + (e.clientY - r.top - d / 2) + 'px;background:radial-gradient(circle,rgba(127,127,127,.32),rgba(127,127,127,0) 70%);background:radial-gradient(circle,color-mix(in srgb,currentColor 30%,transparent),transparent 70%)';
-    lay.appendChild(dot); (doc.body || doc.documentElement).appendChild(lay);
-    var a = an(dot, [{ transform: 'scale(.05)', opacity: 1 }, { transform: 'scale(1)', opacity: 0 }], 650, 'cubic-bezier(.1,.6,.3,1)');
-    if (!a) { lay.remove(); return; }
-    // 화면을 올리고 내려도 물결이 버튼에 붙어 있게: 매 프레임 버튼 자리를 다시 읽음
-    var alive = true, x0 = r.left, y0 = r.top;
-    var follow = function () {
-      if (!alive) return;
-      var q = el.getBoundingClientRect();
-      if (q.left !== x0 || q.top !== y0) { x0 = q.left; y0 = q.top; lay.style.left = q.left + 'px'; lay.style.top = q.top + 'px'; }
-      requestAnimationFrame(follow);
-    };
-    if (window.requestAnimationFrame) requestAnimationFrame(follow);
-    a.onfinish = a.oncancel = function () { alive = false; lay.remove(); if (rip === lay) rip = null; };
-    rip = lay; rip.__a = a;
     held = el;
     el.__pa = an(el, [{ transform: 'scale(1)' }, { transform: 'scale(.97)' }], 140, 'ease-out', { fill: 'forwards', composite: 'add' });
   }, true);
@@ -14111,8 +14074,7 @@ html.vt-pop::view-transition-new(root) { animation: vt-in-l .42s cubic-bezier(.3
     an(el, [{ transform: 'scale(.97)' }, { transform: 'scale(1)' }], 260, OUT, { composite: 'add' });
   }
   doc.addEventListener('pointerup', release, true);
-  // 누른 채로 화면을 밀면(스크롤) 브라우저가 pointercancel을 보냄 → 물결을 바로 지움
-  doc.addEventListener('pointercancel', function () { release(); if (rip && rip.__a) { try { rip.__a.cancel(); } catch (x) {} } }, true);
+  doc.addEventListener('pointercancel', release, true);
 
   /* ── 탭: 알약이 늘었다 줄며 옮겨 가고 내용이 옆에서 들어옴 (C) ── */
   var TAB = '[role="tab"], #modes > button[data-mode]';
