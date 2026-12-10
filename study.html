@@ -6001,7 +6001,7 @@ button.hw:active { transform: scale(.98); }
 <header class="home-h"><p class="home-d">시험 범위 진도가 높은 순서</p><h2 class="home-t">랭킹</h2></header>
 <section class="glass rk-me" id="rk-me"></section>
 <section class="glass rk-card"><div class="rk-top"><h3>전체 순위</h3><button type="button" class="rk-re" id="rk-re">새로 고침</button></div><div id="rk-box"></div></section>
-<p class="rk-how">점수는 한국사·통합사회·영어 진도 %를 똑같이 합친 값이에요. 공부하면 저절로 올라가요.</p>
+<p class="rk-how">점수는 한국사·통합사회·영어 진도 %의 평균이에요. 공부하면 저절로 올라가요.</p>
 </div>
 <div class="home-in hv" id="v-acct" data-view="acct" hidden>
 <header class="home-h"><p class="home-d">로그인과 랭킹 이름</p><h2 class="home-t">계정</h2></header>
@@ -7763,6 +7763,20 @@ body { position: relative; background-color: var(--desk); background-image: var(
 .note { background: var(--gl); border: 0; border-radius: 24px; box-shadow: inset 0 1px 0 var(--gl-spec), inset 0 0 0 1px var(--gl-rim), var(--gl-sh); }
 .bogi::before { background: var(--paper); border: .5px solid var(--line); border-radius: 999px; padding: 0 10px; line-height: 18px; top: -10px; }
 </style>
+<style>
+/* ── 디자인 다듬기 (polish.py) ── */
+h1, h2, h3, .exam-head h2, .home-t, .hsub h3, .q-t, .stem { word-break: keep-all; overflow-wrap: anywhere; }
+button.armed { background: #D70015 !important; color: #fff !important; border-color: #D70015 !important; box-shadow: none !important; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; } }
+
+/* 영어: '다음 문제'를 한국사·통합사회처럼 넓게, 선지 번호는 동그라미 */
+.fb .actions #nextBtn, .actions > #nextBtn { flex: 1 1 100%; width: 100%; min-height: 48px; font-size: 16px; justify-content: center; }
+.opt .k:not(.c) { border-radius: 50%; }
+/* 영어 체크 상자 18px → 22px */
+label.check input[type="checkbox"] { width: 22px; height: 22px; flex: none; }
+/* 통합사회 모의고사 회차 버튼 키우기 */
+#m-sets button { min-height: 36px; }
+</style>
 </head>
 <body>
 <h1 class="sr">통합사회2 기말 공부</h1>
@@ -9076,6 +9090,28 @@ window.__tbPinch = function (o) {
     show(false);
   });
 })();</sa-script>
+<script>
+(function () {
+  if (window.__polishArm) return; window.__polishArm = 1;
+  /* 모의고사 '다시 풀기': 처음 누르면 '한 번 더 누르면 지워져요'로 바뀌고, 3.5초 안에 한 번 더 눌러야 지워요 */
+  var SEL = '#reset, #m-reset', timer = null, armedBtn = null;
+  function disarm() {
+    if (!armedBtn) return;
+    armedBtn.textContent = armedBtn.__txt; armedBtn.classList.remove('armed'); armedBtn.removeAttribute('aria-live');
+    armedBtn = null; clearTimeout(timer);
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest(SEL) : null;
+    if (!b) { disarm(); return; }
+    if (armedBtn === b) { disarm(); return; }          /* 두 번째: 원래 동작(지우기)으로 */
+    disarm();
+    e.preventDefault(); e.stopImmediatePropagation();
+    b.__txt = b.textContent; armedBtn = b;
+    b.textContent = '한 번 더 누르면 지워요'; b.classList.add('armed'); b.setAttribute('aria-live', 'polite');
+    timer = setTimeout(disarm, 3500);
+  }, true);
+})();
+</sa-script>
 </body>
 </html>
 </script>
@@ -9600,6 +9636,20 @@ body { position: relative; background-color: var(--desk); background-image: var(
 
 .setup .tabs { background: none; padding: 0; }
 button.mini { border: 0; border-radius: 999px; background: var(--gc); box-shadow: inset 0 1px 0 var(--gl-spec), inset 0 0 0 1px var(--gc-rim), var(--gc-sh); font-weight: 600; }
+</style>
+<style>
+/* ── 디자인 다듬기 (polish.py) ── */
+h1, h2, h3, .exam-head h2, .home-t, .hsub h3, .q-t, .stem { word-break: keep-all; overflow-wrap: anywhere; }
+button.armed { background: #D70015 !important; color: #fff !important; border-color: #D70015 !important; box-shadow: none !important; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; } }
+
+/* 영어: '다음 문제'를 한국사·통합사회처럼 넓게, 선지 번호는 동그라미 */
+.fb .actions #nextBtn, .actions > #nextBtn { flex: 1 1 100%; width: 100%; min-height: 48px; font-size: 16px; justify-content: center; }
+.opt .k:not(.c) { border-radius: 50%; }
+/* 영어 체크 상자 18px → 22px */
+label.check input[type="checkbox"] { width: 22px; height: 22px; flex: none; }
+/* 통합사회 모의고사 회차 버튼 키우기 */
+#m-sets button { min-height: 36px; }
 </style>
 </head>
 <body>
@@ -12483,7 +12533,7 @@ function optButtons(texts, { correctIdx, cls = '', circ = false, en = false }) {
   }).join('')}</div>`;
 }
 function verdictHTML(ok, extra) {
-  return `<p class="verdict">${ok ? '정답이에요' : '오답이에요'}${extra ? ` <span class="yours">${extra}</span>` : ''}</p>`;
+  return `<p class="verdict">${ok ? '맞았어요' : '틀렸어요'}${extra ? ` <span class="yours">${extra}</span>` : ''}</p>`;
 }
 function hitNote(w) {
   if (!quiz.ok) return '';
@@ -13102,6 +13152,28 @@ window.__enApply = function (ev) {
     show(false);
   });
 })();</en-script>
+<script>
+(function () {
+  if (window.__polishArm) return; window.__polishArm = 1;
+  /* 모의고사 '다시 풀기': 처음 누르면 '한 번 더 누르면 지워져요'로 바뀌고, 3.5초 안에 한 번 더 눌러야 지워요 */
+  var SEL = '#reset, #m-reset', timer = null, armedBtn = null;
+  function disarm() {
+    if (!armedBtn) return;
+    armedBtn.textContent = armedBtn.__txt; armedBtn.classList.remove('armed'); armedBtn.removeAttribute('aria-live');
+    armedBtn = null; clearTimeout(timer);
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest(SEL) : null;
+    if (!b) { disarm(); return; }
+    if (armedBtn === b) { disarm(); return; }          /* 두 번째: 원래 동작(지우기)으로 */
+    disarm();
+    e.preventDefault(); e.stopImmediatePropagation();
+    b.__txt = b.textContent; armedBtn = b;
+    b.textContent = '한 번 더 누르면 지워요'; b.classList.add('armed'); b.setAttribute('aria-live', 'polite');
+    timer = setTimeout(disarm, 3500);
+  }, true);
+})();
+</en-script>
 </body>
 </html>
 </script>
@@ -15447,6 +15519,71 @@ html.vt-pop::view-transition-new(root) { animation: vt-in-l .42s cubic-bezier(.3
   d.addEventListener('keydown', function (e) { if (on && e.key === 'Escape') toggle(false); });
   if (REC) bar.querySelector('[data-ink="tx"]').hidden = false;
   paintBar(); setHidden(hidden); heal(); setUndo();
+})();
+</script>
+<style>
+/* ── 디자인 다듬기 (polish.py) ── */
+h1, h2, h3, .exam-head h2, .home-t, .hsub h3, .q-t, .stem { word-break: keep-all; overflow-wrap: anywhere; }
+button.armed { background: #D70015 !important; color: #fff !important; border-color: #D70015 !important; box-shadow: none !important; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; } }
+
+/* 라이트 모드: 흐린 글씨 진하게 (날짜·설명 3.5:1 → 4.5:1 이상) */
+:root, :root[data-theme="light"] { --h-soft: #4E4E56; --l-en: #A34400; }
+.bnav { --n-sel: #4B49C8; }
+@media (prefers-color-scheme: dark) {
+:where(:root:not([data-theme="light"])) .bnav { --n-sel: #A9A7FF; }
+}
+:where(:root[data-theme="dark"]) .bnav { --n-sel: #A9A7FF; }
+
+.hsub[data-k="ks"] .hchip.last { background: #4B49C8; }
+.hsub[data-k="en"] .hchip.last { background: #A34400; }
+/* 작은 글자 11px → 12px */
+.bnav button span { font-size: 12px; }
+p.run { font-size: 12px; }
+.tools[data-for="mock"] .sets .sg { font-size: 12px; }
+/* 펜 버튼: 처음 자리를 오른쪽 아래 모서리(다음 문제·정답 확인 버튼 자리)에서 위로 올림. 끌어 옮긴 자리는 그대로 */
+.ink-fab { bottom: calc(30vh + env(safe-area-inset-bottom, 0px)); }
+/* 모의고사 회차 버튼 30px → 36px */
+.tools[data-for="mock"] .sets button { min-height: 36px; }
+/* 한국사 빈칸표: 쪽(1/4~4/4)과 전체 보기·가리기를 한 줄에 */
+.tools[data-for="blanks"] { flex-wrap: wrap; justify-content: flex-start; row-gap: 8px; }
+.tools[data-for="blanks"] .jump { flex: none; gap: 4px; }
+.tools[data-for="blanks"] .jump button { min-width: 0; padding: 0 9px; }
+.tools[data-for="blanks"] .acts { flex: none; margin-left: auto; gap: 4px; }
+.tools[data-for="blanks"] .acts button { padding: 0 10px; }
+.tools[data-for="blanks"] .lv { flex: 1 1 100%; }
+/* 교과서 빈칸: '빈칸 양'과 '난이도'를 한 줄로 (넘치면 옆으로 밀기) */
+.tools[data-for="tb"] .lv { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.tools[data-for="tb"] .lv::-webkit-scrollbar { display: none; }
+.tools[data-for="tb"] .lv .tb-rg { flex: none; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.tools[data-for="tb"] .lv .lv-d { flex: none; white-space: nowrap; }
+.tools[data-for="tb"] .lv .tb-rg + .tb-rg { margin-left: 8px; padding-left: 10px; border-left: 1px solid var(--line); }
+/* 암기 퀴즈·교과서 퀴즈: 설정이 길어도 '시작하기'가 늘 화면 아래에 보이게 */
+#p-drill .start[data-dstart], #p-drill .start[data-ostart] { position: sticky; bottom: 12px; z-index: 3; background: #5250DB !important; color: #fff !important; box-shadow: 0 8px 24px rgba(0, 0, 0, .3); }
+/* 모의고사 위 줄: 점수·버튼 글자가 두 줄로 깨지지 않게 */
+.tools[data-for="mock"] .macts { flex-wrap: nowrap; }
+.tools[data-for="mock"] .macts > * { white-space: nowrap; flex: none; }
+</style>
+<script>
+(function () {
+  if (window.__polishArm) return; window.__polishArm = 1;
+  /* 모의고사 '다시 풀기': 처음 누르면 '한 번 더 누르면 지워져요'로 바뀌고, 3.5초 안에 한 번 더 눌러야 지워요 */
+  var SEL = '#reset, #m-reset', timer = null, armedBtn = null;
+  function disarm() {
+    if (!armedBtn) return;
+    armedBtn.textContent = armedBtn.__txt; armedBtn.classList.remove('armed'); armedBtn.removeAttribute('aria-live');
+    armedBtn = null; clearTimeout(timer);
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest(SEL) : null;
+    if (!b) { disarm(); return; }
+    if (armedBtn === b) { disarm(); return; }          /* 두 번째: 원래 동작(지우기)으로 */
+    disarm();
+    e.preventDefault(); e.stopImmediatePropagation();
+    b.__txt = b.textContent; armedBtn = b;
+    b.textContent = '한 번 더 누르면 지워요'; b.classList.add('armed'); b.setAttribute('aria-live', 'polite');
+    timer = setTimeout(disarm, 3500);
+  }, true);
 })();
 </script>
 </body>
