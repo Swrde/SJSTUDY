@@ -14160,10 +14160,13 @@ window.__enApply = function (ev) {
     var t = doc.getElementById('hdd-t'), sub = doc.getElementById('hdd-s');
     if (!t) return;
     if (best) {
-      t.textContent = best.name + ' ' + (best.n === 0 ? '오늘 시험' : 'D-' + best.n);
+      // 'D-4'가 두 줄로 갈라지지 않게 묶고, 부제는 오늘 분량을 앞에 (좁은 폰에서 잘려도 분량은 보이게)
+      t.textContent = best.name + ' ';
+      var dn = doc.createElement('span'); dn.className = 'dd-n'; dn.textContent = best.n === 0 ? '오늘 시험' : 'D-' + best.n; t.appendChild(dn);
       var r = (window.__ddRemain || {})[best.k], per = '';
-      if (r && best.n > 0) per = r[0] > 0 ? ' · 오늘 ' + r[1].replace('{n}', Math.ceil(r[0] / best.n)) : ' · 다 끝냈어요';
-      sub.textContent = md(best.d) + per;
+      if (r && best.n > 0) per = r[0] > 0 ? '오늘 ' + r[1].replace('{n}', Math.ceil(r[0] / best.n)) : '다 끝냈어요';
+      var p = best.d.split('-'), dw = '일월화수목금토'.charAt(new Date(+p[0], +p[1] - 1, +p[2]).getDay());
+      sub.textContent = per ? per + ' · ' + (+p[1]) + '/' + (+p[2]) + '(' + dw + ')' : md(best.d);
     }
     else { t.textContent = '시험 D-day'; sub.textContent = '시험 날짜 정하기'; }
   }
@@ -16273,6 +16276,10 @@ nav.top[inert], #mini[inert], .home:not(.scrolled) .home-bar span { -webkit-back
 .home .home-in::after { content: ''; position: fixed; left: 0; right: 0; bottom: 0; height: 96px; z-index: 7; pointer-events: none;
   background: linear-gradient(to top, var(--hf-base) 0, var(--hf-base) 34%, transparent); }
 .home .home-in[hidden]::after { display: none; }
+/* D-day 칸: 'D-4'는 한 덩어리 */
+.home .dd-n { white-space: nowrap; }
+/* 과목 카드 아래로 옮긴 큰 진도 원: 과목 카드와 같은 간격 */
+.home .hsubs + .hring { margin-top: 12px; }
 </style>
 <script>
 (function () {
@@ -16286,6 +16293,9 @@ nav.top[inert], #mini[inert], .home:not(.scrolled) .home-bar span { -webkit-back
     });
   }
   mark();
+  // 과목 카드를 첫 화면으로: 큰 '시험 범위 진도' 원은 과목 카드 아래로 (원은 그대로 둠)
+  var ring = home.querySelector('.home-in > .hring'), subs = home.querySelector('.home-in > .hsubs');
+  if (ring && subs) subs.parentNode.insertBefore(ring, subs.nextSibling);
   if (window.MutationObserver) new MutationObserver(mark).observe(home, { subtree: true, attributes: true, attributeFilter: ['class'] });
 })();
 </script>
