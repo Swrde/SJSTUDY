@@ -7772,6 +7772,15 @@ h1, h2, h3, .exam-head h2, .home-t, .hsub h3, .q-t, .stem { word-break: keep-all
 button.armed { background: #D70015 !important; color: #fff !important; border-color: #D70015 !important; box-shadow: none !important; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; } }
 
+
+/* 4차: 통합사회 모의고사 '실전 | 최상' 묶음 표시 */
+#m-sets .sg { flex: none; align-self: center; font-size: 12px; font-weight: 700; color: var(--subj, currentColor); padding: 0 4px 0 6px; white-space: nowrap; }
+#m-sets .sg:not(:first-child) { margin-left: 6px; border-left: 1px solid rgba(128,128,128,.35); padding-left: 10px; }
+/* 결과 숫자 모양 맞추기 */
+.big small, .result .score small { font-size: .5em; font-weight: 600; opacity: .7; }
+.big { color: var(--subj, inherit); }
+/* 영어 설정 요약: 낱말 중간에서 끊지 않기 */
+.setup summary .cur, .setup summary .lbl { word-break: keep-all; overflow-wrap: break-word; }
 /* 영어: '다음 문제'를 한국사·통합사회처럼 넓게, 선지 번호는 동그라미 */
 .fb .actions #nextBtn, .actions > #nextBtn { flex: 1 1 100%; width: 100%; min-height: 48px; font-size: 16px; justify-content: center; }
 .opt .k:not(.c) { border-radius: 50%; }
@@ -7812,7 +7821,7 @@ label.check input[type="checkbox"] { width: 22px; height: 22px; flex: none; }
 <span class="tb-prog"><b id="tb-done">0</b> / <span id="tb-total">0</span> 열어 봄</span>
 </div>
 </div>
-<div class="tools" data-for="mock" hidden><div class="seg" id="m-sets" role="group" aria-label="회차"><button type="button" data-s="1" aria-pressed="false">1회</button><button type="button" data-s="2" aria-pressed="false">2회</button><button type="button" data-s="3" aria-pressed="false">3회</button><button type="button" data-s="4" aria-pressed="false">4회</button><button type="button" data-s="5" aria-pressed="false">5회</button><button type="button" data-s="6" aria-pressed="false">6회</button><button type="button" data-s="7" aria-pressed="false">7회</button><button type="button" data-s="8" aria-pressed="false">8회</button><button type="button" data-s="9" aria-pressed="false">9회</button><button type="button" data-s="10" aria-pressed="false">10회</button><button type="button" data-s="11" aria-pressed="false">11회</button><button type="button" data-s="12" aria-pressed="false">12회</button><button type="button" data-s="13" aria-pressed="false">13회</button><button type="button" data-s="14" aria-pressed="false">14회</button><button type="button" data-s="15" aria-pressed="false">15회</button><button type="button" data-s="16" aria-pressed="false">최상1</button><button type="button" data-s="17" aria-pressed="false">최상2</button><button type="button" data-s="18" aria-pressed="false">최상3</button><button type="button" data-s="19" aria-pressed="false">최상4</button><button type="button" data-s="20" aria-pressed="false">최상5</button><button type="button" data-s="21" aria-pressed="false">최상6</button><button type="button" data-s="22" aria-pressed="false">최상7</button><button type="button" data-s="23" aria-pressed="false">최상8</button><button type="button" data-s="24" aria-pressed="false">최상9</button><button type="button" data-s="25" aria-pressed="false">최상10</button><button type="button" data-s="26" aria-pressed="false">최상11</button><button type="button" data-s="27" aria-pressed="false">최상12</button><button type="button" data-s="28" aria-pressed="false">최상13</button><button type="button" data-s="29" aria-pressed="false">최상14</button><button type="button" data-s="30" aria-pressed="false">최상15</button></div><span class="sp"></span><span id="m-prog"></span><span class="score" id="m-score" hidden></span><button type="button" class="btn" id="m-wrong" aria-pressed="false" hidden>틀린 문제만</button><button type="button" class="btn" id="m-reset" hidden>다시 풀기</button><button type="button" class="btn fill" id="m-grade">채점하기</button></div>
+<div class="tools" data-for="mock" hidden><div class="seg" id="m-sets" role="group" aria-label="회차"><span class="sg" aria-hidden="true">실전</span><button type="button" data-s="1" aria-pressed="false">1회</button><button type="button" data-s="2" aria-pressed="false">2회</button><button type="button" data-s="3" aria-pressed="false">3회</button><button type="button" data-s="4" aria-pressed="false">4회</button><button type="button" data-s="5" aria-pressed="false">5회</button><button type="button" data-s="6" aria-pressed="false">6회</button><button type="button" data-s="7" aria-pressed="false">7회</button><button type="button" data-s="8" aria-pressed="false">8회</button><button type="button" data-s="9" aria-pressed="false">9회</button><button type="button" data-s="10" aria-pressed="false">10회</button><button type="button" data-s="11" aria-pressed="false">11회</button><button type="button" data-s="12" aria-pressed="false">12회</button><button type="button" data-s="13" aria-pressed="false">13회</button><button type="button" data-s="14" aria-pressed="false">14회</button><button type="button" data-s="15" aria-pressed="false">15회</button><span class="sg" aria-hidden="true">최상</span><button type="button" data-s="16" aria-pressed="false">최상1</button><button type="button" data-s="17" aria-pressed="false">최상2</button><button type="button" data-s="18" aria-pressed="false">최상3</button><button type="button" data-s="19" aria-pressed="false">최상4</button><button type="button" data-s="20" aria-pressed="false">최상5</button><button type="button" data-s="21" aria-pressed="false">최상6</button><button type="button" data-s="22" aria-pressed="false">최상7</button><button type="button" data-s="23" aria-pressed="false">최상8</button><button type="button" data-s="24" aria-pressed="false">최상9</button><button type="button" data-s="25" aria-pressed="false">최상10</button><button type="button" data-s="26" aria-pressed="false">최상11</button><button type="button" data-s="27" aria-pressed="false">최상12</button><button type="button" data-s="28" aria-pressed="false">최상13</button><button type="button" data-s="29" aria-pressed="false">최상14</button><button type="button" data-s="30" aria-pressed="false">최상15</button></div><span class="sp"></span><span id="m-prog"></span><span class="score" id="m-score" hidden></span><button type="button" class="btn" id="m-wrong" aria-pressed="false" hidden>틀린 문제만</button><button type="button" class="btn" id="m-reset" hidden>다시 풀기</button><button type="button" class="btn fill" id="m-grade">채점하기</button></div>
 <div class="tools" data-for="gc" hidden><span class="sp" id="gc-count"></span><button type="button" class="btn" id="gc-reload">파일 다시 불러오기</button><button type="button" class="btn" id="gc-reset">다시 풀기</button></div>
 </div>
 </nav>
@@ -8714,7 +8723,7 @@ window.__tbPinch = function (o) {
   }
   function oxResult() {
     var done = run.ok + run.bad;
-    var h = '<div class="card"><h2>결과</h2><p class="big">' + run.ok + ' / ' + done + '</p>';
+    var h = '<div class="card"><h2>결과</h2><p class="big">' + run.ok + '<small> / ' + done + '문제 맞힘</small></p>';
     h += '<p class="lead">' + (done ? '정답률 ' + Math.round(run.ok / done * 100) + '%' : '푼 문제가 없어요') + '</p>';
     if (run.wrong.length) {
       h += '<p class="opt-g">틀린 문제</p><ul class="wl">';
@@ -8825,7 +8834,7 @@ window.__tbPinch = function (o) {
     if (uqRun.sec != null && done === uqRun.list.length) {
       var last = LS.get('sa-uq-last', {}); last[uqRun.sec] = [uqRun.ok, done]; LS.set('sa-uq-last', last);
     }
-    var h = '<div class="card"><h2>결과</h2><p class="big">' + uqRun.ok + ' / ' + done + '</p>';
+    var h = '<div class="card"><h2>결과</h2><p class="big">' + uqRun.ok + '<small> / ' + done + '문제 맞힘</small></p>';
     h += '<p class="lead">' + (done ? '정답률 ' + Math.round(uqRun.ok / done * 100) + '%' : '푼 문제가 없어요') + '</p>';
     if (uqRun.wrong.length) {
       h += '<p class="opt-g">틀린 문제</p><ul class="wl">';
@@ -9658,6 +9667,15 @@ h1, h2, h3, .exam-head h2, .home-t, .hsub h3, .q-t, .stem { word-break: keep-all
 button.armed { background: #D70015 !important; color: #fff !important; border-color: #D70015 !important; box-shadow: none !important; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; } }
 
+
+/* 4차: 통합사회 모의고사 '실전 | 최상' 묶음 표시 */
+#m-sets .sg { flex: none; align-self: center; font-size: 12px; font-weight: 700; color: var(--subj, currentColor); padding: 0 4px 0 6px; white-space: nowrap; }
+#m-sets .sg:not(:first-child) { margin-left: 6px; border-left: 1px solid rgba(128,128,128,.35); padding-left: 10px; }
+/* 결과 숫자 모양 맞추기 */
+.big small, .result .score small { font-size: .5em; font-weight: 600; opacity: .7; }
+.big { color: var(--subj, inherit); }
+/* 영어 설정 요약: 낱말 중간에서 끊지 않기 */
+.setup summary .cur, .setup summary .lbl { word-break: keep-all; overflow-wrap: break-word; }
 /* 영어: '다음 문제'를 한국사·통합사회처럼 넓게, 선지 번호는 동그라미 */
 .fb .actions #nextBtn, .actions > #nextBtn { flex: 1 1 100%; width: 100%; min-height: 48px; font-size: 16px; justify-content: center; }
 .opt .k:not(.c) { border-radius: 50%; }
@@ -12854,7 +12872,7 @@ function renderResult() {
   const line = isP ? `${label} ${pct}% · 틀린 문제 노트 ${pWrongSet.size}개` : `${label} ${pct}% · 오답 노트 ${wrongSet.size}개 · 외운 단어 ${WORDS.filter(isMastered).length}개`;
   stage.innerHTML = `<div class="result">
     <p class="eyebrow">${esc(MODES[settings.mode])} 결과</p>
-    <p class="score">${quiz.correct}<small> / ${total}</small></p>
+    <p class="score">${quiz.correct}<small> / ${total}문제 맞힘</small></p>
     <p class="rline">${line}</p>
     ${!isP && quiz.mastered.length ? `<p>이번에 외운 단어로 옮긴 단어 <strong>${quiz.mastered.length}개</strong>: <span lang="en">${quiz.mastered.slice(0, 8).map(w => esc(w.word)).join(', ')}</span>${quiz.mastered.length > 8 ? ` 외 ${quiz.mastered.length - 8}개` : ''}. 새 퀴즈에는 나오지 않아요. <button type="button" class="linkbtn" data-action="open-mastered">외운 단어 보기</button></p>` : ''}
     <div class="actions">
@@ -13257,7 +13275,7 @@ window.__enApply = function (ev) {
     if (kd) kp.push(kd);
     kp.push('모의고사 ' + em(g) + '/' + tot + '회');
     kp.push('단원 문제 ' + em(cnt(kuo)) + '/227');
-    setStat('ks', kp.length ? kp.join('<span class="gap"></span>') : null);
+    setStat('ks', kp.length ? kp.map(function (x) { return '<span class="hs">' + x + '</span>'; }).join('<span class="gap"></span>') : null);
     // 통합사회: OX 맞힌 문제 / 전체 OX
     var ok = get('sa-ox-ok'), ow = get('sa-ox-wrong'), md = get('sa-mock-done'), p = [];
     var sd = ddl('sa', 220 - (Array.isArray(ok) ? ok.length : 0), 'OX {n}개');
@@ -13270,7 +13288,7 @@ window.__enApply = function (ev) {
     p.push('OX ' + em(cnt(ok)) + '/220');
     p.push('단원 문제 ' + em(cnt(uqo)) + '/1127');
     if (mdn) p.push('모의고사 ' + em(mdn) + '/30회 채점');   // 회차 수는 sa.html에서 셈 (예전엔 4로 고정, 2026-12-10)
-    setStat('sa', p.length ? p.join('<span class="gap"></span>') : null);
+    setStat('sa', p.length ? p.map(function (x) { return '<span class="hs">' + x + '</span>'; }).join('<span class="gap"></span>') : null);
     // 영어: 세 번 넘게 맞힌 단어 / 450
     var hits = get('v1800b-hits'), wr = get('v1800b-wrong'), m = 0;
     if (hits && typeof hits === 'object') for (var id in hits) if (hits[id] >= 3) m++;
@@ -13284,7 +13302,7 @@ window.__enApply = function (ev) {
     if (due) ep.push('오늘 복습 ' + em(due) + '개');
     if (Array.isArray(wr)) wr = wr.filter(function (id) { id = +id; return id >= 1351 && id <= 1800; });   // 영어 화면·오답 노트처럼 시험 범위(Day 46~60) 단어만 센다
     if (Array.isArray(wr) && wr.length) ep.push('오답 노트 ' + em(wr.length) + '개');
-    setStat('en', ep.length ? ep.join('<span class="gap"></span>') : null);
+    setStat('en', ep.length ? ep.map(function (x) { return '<span class="hs">' + x + '</span>'; }).join('<span class="gap"></span>') : null);
     try { if (window.__wnPaint) window.__wnPaint(); } catch (e) {}
     try { if (window.__rankPush) window.__rankPush(); } catch (e) {}
   }
@@ -15550,6 +15568,15 @@ h1, h2, h3, .exam-head h2, .home-t, .hsub h3, .q-t, .stem { word-break: keep-all
 button.armed { background: #D70015 !important; color: #fff !important; border-color: #D70015 !important; box-shadow: none !important; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; } }
 
+
+/* 4차: 홈은 변수를 .home 안에서 다시 정하므로 거기서도 진하게 (라이트만, 다크는 아래 규칙이 이김) */
+.home, .wn { --h-soft: #44444C; --l-en: #A34400; }
+/* 홈 숫자 한 묶음씩 줄바꿈 */
+.hstat .hs { white-space: nowrap; }
+/* 교과서 빈칸 난이도 줄: 옆으로 넘친다는 표시 */
+.tools[data-for="tb"] .lv { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); padding-right: 24px; }
+/* 결과 숫자 옆 작은 글씨 */
+.big small { font-size: .5em; font-weight: 600; opacity: .7; }
 /* 라이트 모드: 흐린 글씨 진하게 (날짜·설명 3.5:1 → 4.5:1 이상) */
 :root, :root[data-theme="light"] { --h-soft: #4E4E56; --l-en: #A34400; }
 .bnav { --n-sel: #4B49C8; }
