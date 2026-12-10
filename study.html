@@ -15763,12 +15763,10 @@ html:has(.ink-fab[aria-pressed="true"]) #p-drill .start[data-dstart], html:has(.
     --hf-sh: 0 1px 0 rgba(0, 0, 0, .5), 0 10px 28px rgba(0, 0, 0, .35);
     --hf-base: #06070D; --hf-nav: rgba(28, 28, 34, .86); }
 
-/* 진도는 과목 카드 링 하나로 */
-.home .hring { display: none; }
 /* 카드: 단단한 면 + 위쪽 빛 한 줄 */
-.home .glass.hsub, .home .htoday .hw, .home .hwid .hw {
+.home .glass.hsub, .home .glass.hring, .home .htoday .hw, .home .hwid .hw {
   background: var(--hf-card); box-shadow: inset 0 1px 0 var(--hf-spec), inset 0 0 0 .5px var(--hf-edge), var(--hf-sh); }
-.home .glass.hsub::before, .home .glass.hsub::after, .home .hw::before, .home .hw::after { display: none; }
+.home .glass.hsub::before, .home .glass.hsub::after, .home .glass.hring::before, .home .glass.hring::after, .home .hw::before, .home .hw::after { display: none; }
 /* 오늘 할 일: 한 줄짜리 두 칸 */
 .home .htoday > .htoday-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .home .htoday .hwid { gap: 8px; }
