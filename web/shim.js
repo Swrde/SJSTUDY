@@ -62,12 +62,12 @@
     NETWORK: '인터넷 연결을 확인해 주세요', EMAIL_EXISTS: '이미 있는 아이디예요. 다른 아이디를 써 주세요',
     INVALID_LOGIN_CREDENTIALS: '아이디나 비밀번호가 맞지 않아요', EMAIL_NOT_FOUND: '아이디나 비밀번호가 맞지 않아요', INVALID_PASSWORD: '아이디나 비밀번호가 맞지 않아요',
     WEAK_PASSWORD: '비밀번호는 6자 이상이어야 해요', INVALID_EMAIL: '아이디는 영어 소문자·숫자로 4~20자예요', BAD_ID: '아이디는 영어 소문자·숫자로 4~20자예요',
-    TOO_MANY_ATTEMPTS_TRY_LATER: '너무 여러 번 시도했어요. 잠시 뒤에 다시 해 주세요', USER_DISABLED: '사용이 멈춘 계정이에요',
+    TOO_MANY_ATTEMPTS_TRY_LATER: '너무 여러 번 시도했어요. 잠시 뒤에 다시 해 주세요', USER_DISABLED: '사용이 정지된 계정이에요',
     G_CANCEL: '구글 로그인을 취소했어요', G_STATE: '구글 로그인을 다시 해 주세요', INVALID_IDP_RESPONSE: '구글 로그인 정보를 확인하지 못했어요',
-    G_SETUP: '구글 로그인 설정이 아직 안 됐어요 (redirect_uri)',
-    WRONG_CURRENT: '지금 비밀번호가 맞지 않아요', NO_ID: '구글로 만든 계정은 비밀번호가 없어요', PW_SAME: '지금과 다른 비밀번호를 넣어 주세요', PW_DIFF: '새 비밀번호가 서로 달라요',
-    CREDENTIAL_TOO_OLD_LOGIN_AGAIN: '보안을 위해 로그아웃한 뒤 다시 로그인해서 해 주세요',
-    PERMISSION_DENIED: '서버 규칙이 막았어요', OPERATION_NOT_ALLOWED: '서버에서 이 로그인 방법이 꺼져 있어요', BAD_KEY: '서버 열쇠가 맞지 않아요'
+    G_SETUP: '지금은 구글 로그인을 쓸 수 없어요. 관리자에게 알려 주세요 (redirect_uri)',
+    WRONG_CURRENT: '현재 비밀번호가 맞지 않아요', NO_ID: '구글로 만든 계정은 비밀번호가 없어요', PW_SAME: '지금 쓰는 것과 다른 비밀번호를 입력해 주세요', PW_DIFF: '새 비밀번호가 서로 달라요',
+    CREDENTIAL_TOO_OLD_LOGIN_AGAIN: '보안을 위해 로그아웃했다가 다시 로그인한 뒤 해 주세요',
+    PERMISSION_DENIED: '서버에서 막혔어요. 관리자에게 알려 주세요', OPERATION_NOT_ALLOWED: '지금은 이 방법으로 로그인할 수 없어요. 관리자에게 알려 주세요', BAD_KEY: '앱 설정에 문제가 있어요. 관리자에게 알려 주세요'
   };
 
   W.__webAcct = {
@@ -81,7 +81,7 @@
         + '&nonce=' + nonce + '&state=' + st + '&prompt=select_account';
     },
     pending: null,
-    say: function (e) { var c = e && e.code; return SAY[c] || ('서버 오류가 났어요 (' + (c || '?') + ')'); },
+    say: function (e) { var c = e && e.code; return SAY[c] || ('서버에 문제가 생겼어요. 잠시 뒤 다시 해 주세요 (' + (c || '?') + ')'); },
     signIn: async function (id, pw) {
       var i = cleanId(id); if (!i) throw Err('BAD_ID');
       var r = await post('signInWithPassword', { email: i + DOM, password: pw, returnSecureToken: true });

@@ -5969,7 +5969,7 @@ button.hw:active { transform: scale(.98); }
 <div class="tbv tlv1 tamt2 noimg" id="tbv">
 <div class="tb-load" id="tb-load">
 <p class="tb-load-t">교과서 그림 불러오기</p>
-<p>교과서 쪽 그림은 저작권 때문에 이 페이지에 넣지 않았어요. 채팅에서 받은 <b>한국사2_교과서_빈칸.html</b>이나 <b>한국사2_공부_전체.html</b> 파일을 한 번 골라 주세요. 그림은 이 기기의 브라우저 안에만 저장되고 어디에도 올라가지 않아요. 다음부터는 바로 열려요.</p>
+<p>교과서 쪽 그림은 저작권 때문에 이 페이지에 넣지 않았어요. 따로 받은 <b>한국사2_교과서_빈칸.html</b>이나 <b>한국사2_공부_전체.html</b> 파일을 한 번 골라 주세요. 그림은 이 기기의 브라우저 안에만 저장되고 어디에도 올라가지 않아요. 다음부터는 바로 열려요.</p>
 <label class="tb-pick" for="tb-file">파일 고르기</label><input type="file" id="tb-file" class="tb-file">
 <p class="tb-load-s" id="tb-load-s" role="status"></p>
 </div>
@@ -6004,7 +6004,7 @@ button.hw:active { transform: scale(.98); }
 <input id="nt-t" maxlength="60" autocomplete="off" placeholder="제목">
 <textarea id="nt-b" maxlength="2000" rows="5" placeholder="내용 (링크도 쓸 수 있어요)"></textarea>
 <label class="nt-pinl"><input type="checkbox" id="nt-pin"> 맨 위에 고정</label>
-<div class="nt-row"><button type="button" id="nt-cancel" class="nt-sub" hidden>그만 고치기</button><button type="button" id="nt-go">올리기</button></div>
+<div class="nt-row"><button type="button" id="nt-cancel" class="nt-sub" hidden>고치기 취소</button><button type="button" id="nt-go">올리기</button></div>
 <p class="nt-fmsg" id="nt-fmsg" hidden></p><p class="nt-who">관리자 계정에만 보이는 칸이에요.</p></section>
 <div id="nt-box"></div>
 </div>
@@ -6158,7 +6158,7 @@ button.hw:active { transform: scale(.98); }
         c.setAttribute('aria-disabled', 'true');
       });
       q.classList.toggle('ok', ok); q.classList.toggle('ng', !ok);
-      q.querySelector('.verdict').textContent = ok ? '맞음' : (sel.length ? '틀림' : '안 풂');
+      q.querySelector('.verdict').textContent = ok ? '맞음' : (sel.length ? '틀림' : '안 풀었음');
       got = ok ? full : 0;
     } else {
       var right = 0, fs = q.querySelectorAll('.fields .f');
@@ -6273,7 +6273,7 @@ button.hw:active { transform: scale(.98); }
       var g = doc.getElementById('grade'), pr = progress(), left = pr.total - pr.n;
       if (left > 0 && !g.hasAttribute('data-armed')) {
         g.setAttribute('data-armed', '1'); g.classList.add('warn');
-        g.textContent = left + '문항 남음 · 그래도 채점';
+        g.textContent = left + '문항 남음 · 그래도 채점하기';
         armTimer = setTimeout(disarm, 4000);
         return;
       }
@@ -6453,7 +6453,7 @@ button.hw:active { transform: scale(.98); }
     } else if (answered) {
       h += '<p class="lead">푼 문제를 모두 맞혔어요.</p>';
     }
-    h += '<button type="button" class="ghost" data-dnew>새로 시작</button></section>';
+    h += '<button type="button" class="ghost" data-dnew>설정으로 돌아가기</button></section>';
     root.innerHTML = h;
   }
   function reshuffle(q) {
@@ -6717,7 +6717,7 @@ button.hw:active { transform: scale(.98); }
     } else if (answered.length) {
       h += '<p class="lead">푼 문제를 모두 맞혔어요.</p>';
     }
-    h += '<button type="button" class="ghost" data-onew>새로 시작</button></section>';
+    h += '<button type="button" class="ghost" data-onew>설정으로 돌아가기</button></section>';
     root.innerHTML = h;
   }
   function start(list) {
@@ -6751,7 +6751,7 @@ button.hw:active { transform: scale(.98); }
     if (t.hasAttribute('data-ostart')) {
       var list = shuffle(pool());
       if (!list.length) {
-        setup(!set.types.length ? '문제 유형을 하나 이상 골라 주세요.' : set.mode === 'ch' && !set.chs.length ? '단원을 하나 이상 골라 주세요.' : set.pick === 'wrong' ? '이 범위에는 틀린 문제가 없어요.' : set.pick === 'new' ? '이 범위의 문제를 모두 풀었어요. 문제 고르기를 바꿔 보세요.' : '이 범위에는 문제가 없어요. 범위를 넓혀 주세요.');
+        setup(!set.types.length ? '문제 유형을 하나 이상 골라 주세요.' : set.mode === 'ch' && !set.chs.length ? '단원을 하나 이상 골라 주세요.' : set.pick === 'wrong' ? '이 범위에는 틀린 문제가 없어요.' : set.pick === 'new' ? '이 범위의 문제를 모두 풀었어요. ‘문제 고르기’를 바꿔 보세요.' : '이 범위에는 문제가 없어요. 범위를 넓혀 주세요.');
         return;
       }
       if (set.n !== 'all') list = list.slice(0, +set.n);
@@ -7867,7 +7867,7 @@ label.check input[type="checkbox"] { width: 22px; height: 22px; flex: none; }
 <section id="p-tb" role="tabpanel" aria-labelledby="tab-tb" hidden><div class="tbv tlv1 tamt2 noimg" id="tbv">
 <div class="tb-load" id="tb-load">
 <p class="tb-load-t">교과서 그림 불러오기</p>
-<p>교과서 쪽 그림은 저작권 때문에 이 페이지에 넣지 않았어요. 채팅에서 받은 <b>통합사회2_교과서_빈칸.html</b> 파일을 한 번 골라 주세요. 그림은 이 기기의 브라우저 안에만 저장되고 어디에도 올라가지 않아요. 다음부터는 바로 열려요.</p>
+<p>교과서 쪽 그림은 저작권 때문에 이 페이지에 넣지 않았어요. 따로 받은 <b>통합사회2_교과서_빈칸.html</b> 파일을 한 번 골라 주세요. 그림은 이 기기의 브라우저 안에만 저장되고 어디에도 올라가지 않아요. 다음부터는 바로 열려요.</p>
 <label class="tb-pick" for="tb-file">파일 고르기</label><input type="file" id="tb-file" class="tb-file" accept=".html,.htm,text/html">
 <p class="tb-load-s" id="tb-load-s" role="status"></p>
 </div>
@@ -8727,7 +8727,7 @@ window.__tbPinch = function (o) {
     LS.set('sa-ox-ok', okl);
     var ans = q.t === 'ox' ? (q.a === 0 ? 'O' : 'X') : q.o[q.a];
     var last = run.i === run.list.length - 1;
-    $('#ox-fb').innerHTML = '<div class="fb' + (right ? ' ok' : '') + '"><p class="v">' + (right ? '맞았어요!' : '틀렸어요') + '</p>' +
+    $('#ox-fb').innerHTML = '<div class="fb' + (right ? ' ok' : '') + '"><p class="v">' + (right ? '맞았어요' : '틀렸어요') + '</p>' +
       (right ? '' : '<p>정답: <b>' + esc(ans) + '</b></p>') + '<p>' + esc(q.x) + '</p></div>' +
       '<button type="button" class="go" id="ox-next">' + (last ? '결과 보기' : '다음 문제') + '</button>';
     $('#ox-next').addEventListener('click', function () { if (last) oxResult(); else { run.i++; oxShow(); } });
@@ -8743,7 +8743,7 @@ window.__tbPinch = function (o) {
         h += '<li>' + esc(q.q) + (mk != null ? '<br><span class="wl-m">내 답: ' + esc(tx(mk)) + '</span>' : '') + '<br><b class="wl-a">정답: ' + esc(q.t === 'ox' ? '[' + q.g + '] ' + tx(q.a) : tx(q.a)) + '</b></li>'; });
       h += '</ul><button type="button" class="go" id="ox-rw">틀린 문제 다시 풀기</button>';
     }
-    h += '<button type="button" class="link" id="ox-home">처음으로</button></div>';
+    h += '<button type="button" class="link" id="ox-home">설정으로 돌아가기</button></div>';
     var again = run.wrong.slice();
     oxBox.innerHTML = h; sc.scrollTop = 0;
     var rw = $('#ox-rw'); if (rw) rw.addEventListener('click', function () { oxStart(shuffle(again)); });
@@ -8835,7 +8835,7 @@ window.__tbPinch = function (o) {
     try { var qh = uqBox.querySelector('.qhead span:last-child'); if (qh) qh.textContent = '맞힘 ' + uqRun.ok + ' · 틀림 ' + uqRun.bad; } catch (e) {}
     var ans = q.t === 'ox' ? (q.a === 0 ? 'O' : 'X') : CIRC[q.a] + ' ' + q.o[q.a];
     var last = uqRun.i === uqRun.list.length - 1;
-    $('#uq-fb').innerHTML = '<div class="fb' + (right ? ' ok' : '') + '"><p class="v">' + (right ? '맞았어요!' : '틀렸어요') + '</p>' +
+    $('#uq-fb').innerHTML = '<div class="fb' + (right ? ' ok' : '') + '"><p class="v">' + (right ? '맞았어요' : '틀렸어요') + '</p>' +
       (right ? '' : '<p>정답: <b>' + esc(ans) + '</b></p>') + '<p>' + esc(q.x) + '</p></div>' +
       '<button type="button" class="go" id="uq-next">' + (last ? '결과 보기' : '다음 문제') + '</button>';
     $('#uq-next').addEventListener('click', function () { if (last) uqResult(); else { uqRun.i++; uqShow(); } });
@@ -9000,7 +9000,7 @@ window.__tbPinch = function (o) {
       b.classList.toggle('ok', done && i === a);
       b.classList.toggle('bad', done && pick === i && i !== a);
     });
-    $('.gfb', card).innerHTML = done ? '<div class="fb' + (pick === a ? ' ok' : '') + '"><p class="v">' + (pick === a ? '맞았어요!' : '틀렸어요 · 정답 ' + CIRC[a]) + '</p><p>' + esc(it.x) + '</p>' +
+    $('.gfb', card).innerHTML = done ? '<div class="fb' + (pick === a ? ' ok' : '') + '"><p class="v">' + (pick === a ? '맞았어요' : '틀렸어요 · 정답 ' + CIRC[a]) + '</p><p>' + esc(it.x) + '</p>' +
       (it.official ? '' : '<p class="lead" style="margin:6px 0 0">※ 정답은 직접 풀어서 확인한 것이에요.</p>') + '</div>' : '';
   }
   gcBox.addEventListener('click', function (e) {
@@ -9142,7 +9142,7 @@ window.__tbPinch = function (o) {
     disarm();
     e.preventDefault(); e.stopImmediatePropagation();
     b.__txt = b.textContent; armedBtn = b;
-    b.textContent = '한 번 더 누르면 지워요'; b.classList.add('armed'); b.setAttribute('aria-live', 'polite');
+    b.textContent = '한 번 더 누르면 답이 지워져요'; b.classList.add('armed'); b.setAttribute('aria-live', 'polite');
     timer = setTimeout(disarm, 3500);
   }, true);
 })();
@@ -9757,7 +9757,7 @@ label.check input[type="checkbox"] { width: 22px; height: 22px; flex: none; }
       <label class="check" for="unkOnly" id="unkOnlyRow"><input type="checkbox" id="unkOnly"> '몰라요' 표시한 단어만 풀기 (<span id="unkCount">0</span>개)</label>
       <label class="check" for="pWrongOnly" id="pWrongRow" hidden><input type="checkbox" id="pWrongOnly"> 틀린 지문 문제만 풀기 (<span id="pWrongCount">0</span>개)</label>
       <div class="actions">
-        <button type="button" class="btn primary" id="startBtn">이 설정으로 새 퀴즈</button>
+        <button type="button" class="btn primary" id="startBtn">이 설정으로 시작하기</button>
       </div>
     </div>
   </details>
@@ -12096,11 +12096,11 @@ function renderSetup() {
   if (isP) {
     const types = settings.pTypes.length === Object.keys(PTYPES).length ? '유형 전체' : `유형 ${settings.pTypes.length}개`;
     const scope = settings.pWrongOnly ? '틀린 문제' : rangeLabel(settings.pDays, PDAYS, '지문 Day');
-    $('#sumText').textContent = `${scope} · ${types} · ${cnt} · 출제 ${pPool().length}문제`;
+    $('#sumText').textContent = `${scope} · ${types} · ${cnt} · 나올 문제 ${pPool().length}개`;
   } else {
     const avail = poolFromSettings().length;
     const scope = (settings.wrongOnly ? '오답 노트' : rangeLabel(settings.days, DAYS, 'Day')) + (settings.unkOnly ? ' · 몰라요만' : '');
-    $('#sumText').textContent = `${scope} · ${cnt} · 출제 ${avail}단어`;
+    $('#sumText').textContent = `${scope} · ${cnt} · 나올 단어 ${avail}개`;
   }
   renderNotes();
 }
@@ -12161,7 +12161,7 @@ function renderNotes() {
   if (q) list = list.filter(w => w.word.toLowerCase().includes(q) || w.meaning.includes(q) || w.id.includes(q));
 
   $('#noteHelp').textContent = noteTab === 'mastered'
-    ? `${MASTER}번 맞힌 단어예요(잠금화면에서 맞힌 것도 세요). 보통은 나오지 않고, 3일·7일·14일 뒤에 한 번씩 복습으로 다시 나와요. '다시 나오게'를 누르면 맞힌 횟수가 0으로 돌아가고 다음 퀴즈부터 다시 출제돼요.`
+    ? `${MASTER}번 맞힌 단어예요(잠금화면에서 맞힌 것도 세요). 보통은 나오지 않고, 3일·7일·14일 뒤에 한 번씩 복습으로 다시 나와요. '다시 외우기'를 누르면 맞힌 횟수가 0으로 돌아가고 다음 퀴즈부터 다시 나와요.`
     : `틀린 단어예요. 다음에 맞히면 여기서 빠지고, ${MASTER}번까지 맞히면 외운 단어로 옮겨져요.`;
 
   if (!list.length) {
@@ -12173,7 +12173,7 @@ function renderNotes() {
     noteList.innerHTML = list.map(w => {
       const head = `<span class="w" lang="en"><span class="n">${w.id} · DAY ${w.day}</span>${esc(w.word)}</span><span class="m">${fmtMeaning(w.meaning)}</span>`;
       return noteTab === 'mastered'
-        ? `<li>${head}<button type="button" class="mini" data-unmaster="${w.id}" aria-label="${esc(w.word)} 다시 나오게">다시 나오게</button></li>`
+        ? `<li>${head}<button type="button" class="mini" data-unmaster="${w.id}" aria-label="${esc(w.word)} 다시 외우기">다시 외우기</button></li>`
         : `<li>${head}<span class="tag">맞힘 ${hitsOf(w)}/${MASTER}</span></li>`;
     }).join('');
   }
@@ -12181,12 +12181,12 @@ function renderNotes() {
   let act = '';
   if (noteTab === 'mastered' && total) {
     act = armed === 'mastered'
-      ? `<button type="button" class="btn warn" data-note="clear-mastered">${total}개 모두 되돌리기 (한 번 더 누르기)</button><button type="button" class="btn ghost" data-note="cancel">취소</button>`
+      ? `<button type="button" class="btn warn" data-note="clear-mastered">한 번 더 누르면 ${total}개 모두 되돌려요</button><button type="button" class="btn ghost" data-note="cancel">취소</button>`
       : `<button type="button" class="btn ghost" data-note="clear-mastered">외운 단어 모두 되돌리기</button>`;
   }
   if (noteTab === 'wrong' && total) {
     act = armed === 'wrong'
-      ? `<button type="button" class="btn warn" data-note="clear-wrong">${total}개 모두 지우기 (한 번 더 누르기)</button><button type="button" class="btn ghost" data-note="cancel">취소</button>`
+      ? `<button type="button" class="btn warn" data-note="clear-wrong">한 번 더 누르면 ${total}개 모두 지워요</button><button type="button" class="btn ghost" data-note="cancel">취소</button>`
       : `<button type="button" class="btn ghost" data-note="clear-wrong">오답 노트 비우기</button>`;
   }
   $('#noteActions').innerHTML = act;
@@ -12351,7 +12351,7 @@ function renderPNotes() {
   <p class="nt-topic">${escT(n.topic)}</p>
   <p class="nt-gist">요지: ${escT(n.gist)}</p>
   <section class="nt-sec"><h3>문장별 해석</h3>
-    <div class="nt-tools"><button type="button" data-action="nt-hide" aria-pressed="${hide}">${hide ? '해석 가림 (눌러서 보기)' : '해석 가리기'}</button></div>
+    <div class="nt-tools"><button type="button" data-action="nt-hide" aria-pressed="${hide}">${hide ? '해석 보기' : '해석 가리기'}</button></div>
     <ol class="nt-s${hide ? ' nt-hideko' : ''}">${sents}</ol></section>
   <section class="nt-sec"><h3>글의 흐름</h3><ol class="nt-flow">${n.flow.map(f => `<li>${escT(f)}</li>`).join('')}</ol></section>
   <section class="nt-sec"><h3>핵심 어휘</h3><dl class="nt-w">${n.words.map(([w, m]) => `<dt lang="en">${escT(w)}</dt><dd>${escT(m)}</dd>`).join('')}</dl></section>
@@ -12402,7 +12402,7 @@ function ksPaintCounts() {
   const v = ksView(), c = ksCounts(ksWords(v));
   stage.querySelectorAll('.ks-sum [data-f]').forEach(b => { b.querySelector('b').textContent = c[b.dataset.f]; });
   const qb = stage.querySelector('[data-action="ks-quiz"]');
-  if (qb) { qb.disabled = !c.unk; qb.textContent = `몰라요 ${c.unk}개 퀴즈 풀기`; }
+  if (qb) { qb.disabled = !c.unk; qb.textContent = `모르는 단어 ${c.unk}개 풀기`; }
 }
 function renderSort(keepScroll) {
   quiz = null;
@@ -12422,11 +12422,11 @@ function renderSort(keepScroll) {
   <p class="ks-help">단어마다 알아요·몰라요를 눌러 나눠 두세요. 한 번 더 누르면 표시가 지워져요. 몰라요 단어는 따로 모아 퀴즈로 풀 수 있어요.</p>
   <div class="nt-pick" role="group" aria-label="Day 고르기"><button type="button" data-action="ks-day" data-d="all" aria-pressed="${v.day === 'all'}">전체</button>${DAYS.map(d => `<button type="button" data-action="ks-day" data-d="${d}" aria-pressed="${v.day === d}">${d}</button>`).join('')}</div>
   <div class="ks-sum" role="group" aria-label="보기">${F.map(([k, t]) => `<button type="button" data-action="ks-f" data-f="${k}" aria-pressed="${v.f === k}"><b>${c[k]}</b>${t}</button>`).join('')}</div>
-  <div class="ks-bar"><input type="search" id="ksSearch" placeholder="단어·뜻·번호 찾기" aria-label="단어 찾기" value="${esc(ksQ.q)}"><button type="button" data-action="ks-hide" aria-pressed="${v.hide}">${v.hide ? '뜻 가림' : '뜻 가리기'}</button></div>
+  <div class="ks-bar"><input type="search" id="ksSearch" placeholder="단어·뜻·번호 찾기" aria-label="단어 찾기" value="${esc(ksQ.q)}"><button type="button" data-action="ks-hide" aria-pressed="${v.hide}">${v.hide ? '뜻 보기' : '뜻 가리기'}</button></div>
   <ul class="ks-list${v.hide ? ' ks-hide' : ''}" id="ksList">${list.length ? list.map(ksRow).join('') : `<li class="none">${empty}</li>`}</ul>
   <div class="ks-act">
-    <button type="button" class="btn primary" data-action="ks-quiz" ${c.unk ? '' : 'disabled'}>몰라요 ${c.unk}개 퀴즈 풀기</button>
-    ${v.f === 'none' && list.length && !q ? `<button type="button" class="btn ghost" data-action="ks-all-kn">보이는 ${list.length}개 모두 알아요</button>` : ''}
+    <button type="button" class="btn primary" data-action="ks-quiz" ${c.unk ? '' : 'disabled'}>모르는 단어 ${c.unk}개 풀기</button>
+    ${v.f === 'none' && list.length && !q ? `<button type="button" class="btn ghost" data-action="ks-all-kn">보이는 ${list.length}개 모두 ‘알아요’로</button>` : ''}
   </div>`;
   if (sy != null) { const sc = document.getElementById('scroll'); if (sc) sc.scrollTop = sy; }
   const cur = stage.querySelector('.nt-pick [aria-pressed="true"]');
@@ -12619,7 +12619,7 @@ function renderWordQ(it) {
         <p class="ask">빈칸에 들어갈 단어를 쓰세요 (첫 글자 힌트)</p>
         <p class="sent" lang="en">${quiz.answered ? sentMark(w.sentence) : sentBlank(w)}</p>
         <p class="ko">${esc(w.ko)}</p>
-        ${quiz.answered ? '' : (quiz.hint ? `<p class="hint">${fmtMeaning(w.meaning)}</p>` : `<p><button type="button" class="linkbtn" data-action="hint">사전 뜻 보기</button></p>`)}
+        ${quiz.answered ? '' : (quiz.hint ? `<p class="hint">${fmtMeaning(w.meaning)}</p>` : `<p><button type="button" class="linkbtn" data-action="hint">뜻 힌트 보기</button></p>`)}
       </div>
       <form class="spell" id="spellForm" autocomplete="off">
         <input id="spellInput" type="text" lang="en" inputmode="latin" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${esc(w.form[0])}로 시작하는 단어" aria-label="정답 입력" value="${esc(quiz.typed)}" ${quiz.answered ? 'disabled' : ''}>
@@ -13017,7 +13017,7 @@ async function pushNow() {
   clearTimeout(syncTimer); syncTimer = null;
   if (!syncRef) return;
   try { await syncRef.set(snapshotState()); syncMsg('계정에 저장됨 · 다른 기기에서 열어도 이어서 풀 수 있어요'); }
-  catch (e) { syncMsg('계정 저장에 실패했어요. 이 기기에는 저장되어 있고, 다음에 풀 때 다시 저장을 시도해요.'); }
+  catch (e) { syncMsg('계정에 저장하지 못했어요. 이 기기에는 남아 있고, 다음에 풀 때 다시 저장해요.'); }
 }
 function applyRemote(d) {
   applying = true;
@@ -13219,7 +13219,7 @@ window.__enApply = function (ev) {
     disarm();
     e.preventDefault(); e.stopImmediatePropagation();
     b.__txt = b.textContent; armedBtn = b;
-    b.textContent = '한 번 더 누르면 지워요'; b.classList.add('armed'); b.setAttribute('aria-live', 'polite');
+    b.textContent = '한 번 더 누르면 답이 지워져요'; b.classList.add('armed'); b.setAttribute('aria-live', 'polite');
     timer = setTimeout(disarm, 3500);
   }, true);
 })();
@@ -13411,7 +13411,7 @@ window.__enApply = function (ev) {
               if (!a.on && !lg) {
                 lg = doc.createElement('div');
                 lg.id = 'login-gate'; lg.className = 'home login-gate'; lg.setAttribute('role', 'dialog'); lg.setAttribute('aria-modal', 'true');
-                lg.innerHTML = '<section class="glass lg-card"><h2>서진이의 공부노트</h2><p>로그인해야 쓸 수 있어요.<br>계정이 없으면 새로 만들어요. 구글 계정으로도 돼요.</p>'
+                lg.innerHTML = '<section class="glass lg-card"><h2>서진이의 공부노트</h2><p>로그인하면 바로 공부를 시작할 수 있어요.<br>계정이 없으면 새로 만들고, 구글 계정으로도 로그인할 수 있어요.</p>'
                   + '<button type="button" id="lg-go">로그인 · 계정 만들기</button>'
                   + '<p style="font-size:13px">이 기기에 있던 공부 기록은 로그인하면 계정에 합쳐져요.</p></section>';
                 doc.body.appendChild(lg);
@@ -13740,8 +13740,8 @@ window.__enApply = function (ev) {
     }
     return h;
   }
-  var HQ_ERR = { login: '로그인하면 친구들이 많이 틀린 문제를 볼 수 있어요.', rules: '서버가 아직 막혀 있어요. Firebase 규칙에 qstat을 추가해야 해요.',
-    network: '인터넷 연결을 확인해 주세요.', server: '서버에서 받지 못했어요. 잠시 뒤에 다시 해 주세요.',
+  var HQ_ERR = { login: '로그인하면 친구들이 많이 틀린 문제를 볼 수 있어요.', rules: '아직 이 기능을 쓸 수 없어요. 관리자에게 알려 주세요.',
+    network: '인터넷 연결을 확인해 주세요.', server: '기록을 받지 못했어요. 잠시 뒤에 다시 불러와 주세요.',
     old: '앱을 새 버전으로 업데이트하면 볼 수 있어요.', web: '휴대폰 앱이나 아이폰 웹앱에서 로그인하면 볼 수 있어요.' };
   function renderHard() {
     var h = '';
@@ -13760,7 +13760,7 @@ window.__enApply = function (ev) {
       h += '<section class="glass wn-card hq-msg" data-k="' + cur + '"><h3>' + (hq.st === 'wait' ? '불러오는 중…' : '많이 틀린 문제') + '</h3>' +
         (hq.st === 'err' ? '<p class="wn-lead" data-hq-err="' + esc(hq.err) + '">' + esc(HQ_ERR[hq.err] || HQ_ERR.server) + '</p>' +
           (hq.err === 'login' && inApp('openAccount') ? '<div class="wn-btns"><button type="button" class="wn-go" data-hq-login>로그인하기</button></div>' : '') +
-          (hq.err !== 'old' && hq.err !== 'web' && hq.err !== 'login' ? '<div class="wn-btns"><button type="button" class="wn-go alt" data-hq-re>다시 받기</button></div>' : '') : '') +
+          (hq.err !== 'old' && hq.err !== 'web' && hq.err !== 'login' ? '<div class="wn-btns"><button type="button" class="wn-go alt" data-hq-re>다시 불러오기</button></div>' : '') : '') +
         '</section>';
       box.innerHTML = h; return;
     }
@@ -14112,9 +14112,9 @@ window.__enApply = function (ev) {
       web: '랭킹은 휴대폰 앱에서 볼 수 있어요.',
       old: '앱을 새로 업데이트하면 랭킹을 볼 수 있어요.',
       login: '로그인하면 친구들과 순위를 겨룰 수 있어요.',
-      rules: '랭킹 서버 설정이 아직 안 됐어요. 조금 뒤에 다시 해 주세요.',
+      rules: '랭킹이 아직 준비 중이에요. 조금 뒤에 다시 열어 주세요.',
       network: '인터넷 연결을 확인하고 새로 고침을 눌러 주세요.',
-      server: '지금은 랭킹 서버에 닿지 않아요. 조금 뒤에 다시 해 주세요.'
+      server: '지금은 랭킹 서버에 연결되지 않아요. 조금 뒤에 다시 해 주세요.'
     }[code] || '순위를 불러오지 못했어요.';
     var btn = code === 'login' && B && typeof B.openAccount === 'function' ? '<button type="button" data-rk-login>로그인하러 가기</button>' : '';
     doc.getElementById('rk-box').innerHTML = '<p class="rk-msg" data-code="' + code + '">' + t + btn + '</p>';
@@ -14164,7 +14164,7 @@ window.__enApply = function (ev) {
     var v = doc.getElementById('rk-name').value.trim().slice(0, 12);
     put('rank-name', v); doc.getElementById('rk-name').value = v;
     if (!v) { doc.getElementById('rk-saved').textContent = '닉네임을 써 주세요. 비워 둘 수 없어요.'; doc.getElementById('rk-name').focus(); return; }
-    doc.getElementById('rk-saved').textContent = '저장했어요. 랭킹에 ‘' + v + '’(으)로 보여요.';
+    doc.getElementById('rk-saved').textContent = '저장했어요. 랭킹에 ‘' + v + '’ 이름으로 보여요.';
     push(true); nickCheck();
     try { if (window.__appSave) window.__appSave(); } catch (e) {}
   });
@@ -14236,7 +14236,7 @@ window.__enApply = function (ev) {
     doc.getElementById('nt-form').hidden = !ad;
     var h = '';
     if (err) h += '<p class="nt-msg" data-code="' + err + '">' + ({
-      network: '인터넷 연결을 확인해 주세요.', rules: '공지 서버 설정이 아직 안 됐어요.', server: '지금은 공지를 불러오지 못했어요.', loading: '공지를 불러오는 중이에요…'
+      network: '인터넷 연결을 확인해 주세요.', rules: '공지 기능이 아직 준비 중이에요.', server: '지금은 공지를 불러오지 못했어요.', loading: '공지를 불러오는 중이에요…'
     }[err] || '공지를 불러오지 못했어요.') + '</p>';
     if (!list.length && !err) h = '<p class="nt-msg">아직 공지가 없어요.</p>';
     h += list.map(function (x) {
@@ -14279,7 +14279,7 @@ window.__enApply = function (ev) {
     doc.getElementById('nt-fh').textContent = '공지 쓰기'; doc.getElementById('nt-go').textContent = '올리기'; doc.getElementById('nt-cancel').hidden = true;
   }
   var ERR = { rules: '이 계정은 공지를 쓸 수 없어요. Firebase 규칙을 확인해 주세요.', login: '로그인이 풀렸어요. 다시 로그인해 주세요.',
-    network: '인터넷 연결을 확인해 주세요.', bad: '제목을 써 주세요.', old: '앱을 업데이트하면 여기서 공지를 쓸 수 있어요.', server: '지금은 서버에 닿지 않아요. 조금 뒤에 다시 해 주세요.' };
+    network: '인터넷 연결을 확인해 주세요.', bad: '제목을 써 주세요.', old: '앱을 업데이트하면 여기서 공지를 쓸 수 있어요.', server: '지금은 서버에 연결되지 않아요. 조금 뒤에 다시 해 주세요.' };
   var after = null;
   window.__ntDone = function (js) {
     var r = null; try { r = typeof js === 'string' ? JSON.parse(js) : js; } catch (e) {}
@@ -14390,7 +14390,35 @@ html.vt-pop::view-transition-new(root) { animation: vt-in-l .42s cubic-bezier(.3
 @keyframes vt-out-l { from { transform: none; filter: brightness(1); } to { transform: translateX(-30%); filter: brightness(.55); } }
 @keyframes vt-out-r { from { transform: none; } to { transform: translateX(100%); } }
 @keyframes vt-in-l { from { transform: translateX(-30%); filter: brightness(.55); } to { transform: none; filter: brightness(1); } }
-@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
+
+/* ── 홈 과목 카드 → 과목 화면: 카드가 커져서 화면이 됨 (2026-12-10, 짧고 부드럽게) ── */
+html.vt-card::view-transition-group(subj) { animation-duration: .42s; animation-timing-function: cubic-bezier(.22, 1, .36, 1); }
+html.vt-card-pop::view-transition-group(subj) { animation-duration: .36s; }
+/* 틀(group)이 카드 모양으로 잘라 줌. 바탕은 앱 바탕색(본문 바탕은 사진에 안 찍혀서) */
+html.vt-card::view-transition-group(subj) { overflow: clip; background: var(--desk, #0b0b10); box-shadow: 0 18px 48px rgba(0, 0, 0, .35); }
+html.vt-card-push::view-transition-group(subj) { animation-name: -ua-view-transition-group-anim-subj, vt-card-clip; }
+html.vt-card-pop::view-transition-group(subj) { animation-name: -ua-view-transition-group-anim-subj, vt-card-unclip; }
+/* 사진은 폭에만 맞춰 위쪽 기준으로 둠 → 카드 글씨가 크게 늘어나지 않고, 과목 화면은 카드 틀 안에서 위부터 보임 */
+html.vt-card::view-transition-old(subj), html.vt-card::view-transition-new(subj) { mix-blend-mode: normal; height: auto; }
+/* 들어갈 때: 카드 글씨는 금방 사라지고 과목 화면이 차오름 */
+html.vt-card-push::view-transition-old(subj) { animation: vt-fade-out .12s linear both; }
+html.vt-card-push::view-transition-new(subj) { animation: vt-fade-in .2s .06s linear both; }
+html.vt-card-push::view-transition-old(root) { animation: vt-home-back .42s cubic-bezier(.22, 1, .36, 1) both; }
+html.vt-card-push::view-transition-new(root) { animation: none; opacity: 0; }
+/* 나올 때: 거꾸로 — 화면이 카드로 줄어들고 홈이 앞으로 */
+html.vt-card-pop::view-transition-old(subj) { animation: vt-fade-out .12s .14s linear both; }
+html.vt-card-pop::view-transition-new(subj) { animation: vt-fade-in .12s .18s linear both; }
+html.vt-card-pop::view-transition-old(root) { animation: none; opacity: 0; }
+html.vt-card-pop::view-transition-new(root) { animation: vt-home-back .36s cubic-bezier(.22, 1, .36, 1) reverse both; }
+@keyframes vt-card-clip { from { border-radius: var(--vt-r, 24px); } to { border-radius: 0; } }
+@keyframes vt-card-unclip { from { border-radius: 0; } to { border-radius: var(--vt-r, 24px); } }
+@keyframes vt-home-back { from { transform: none; filter: brightness(1); } to { transform: scale(.94); filter: brightness(.5); } }
+@keyframes vt-fade-out { to { opacity: 0; } }
+@keyframes vt-fade-in { from { opacity: 0; } }
+/* 동작 줄이기: 움직임 없이 짧게 흐려져 바뀜 */
+html.vt-fade::view-transition-old(root) { animation: vt-fade-out .16s linear both; }
+html.vt-fade::view-transition-new(root) { animation: vt-fade-in .16s linear both; }
+@media (prefers-reduced-motion: reduce) { html:not(.vt-fade)::view-transition-group(*), html:not(.vt-fade)::view-transition-old(*), html:not(.vt-fade)::view-transition-new(*) { animation: none !important; } }
 </style>
 <script type="text/plain" id="anim-src">
 (function () {
@@ -14640,19 +14668,23 @@ html.vt-pop::view-transition-new(root) { animation: vt-in-l .42s cubic-bezier(.3
   window.__vtBusy = false;
   window.__vtAfter = function (fn) { if (window.__vtBusy) after.push(fn); else fn(); };
   function flush() { var l = after; after = []; l.forEach(function (f) { try { f(); } catch (e) {} }); }
-  function canVT() { return !!doc.startViewTransition && !A.calm() && Date.now() - t0 > 800 && !doc.hidden; }
-  // 화면 사진을 찍고 update를 한 뒤 cls 쪽으로 밀기
-  function vt(cls, update, wait) {
-    if (!canVT() || window.__vtBusy) { update(); flush(); return; }
-    window.__vtBusy = true; root.classList.add(cls);
+  function canVT(soft) { return !!doc.startViewTransition && (soft || !A.calm()) && Date.now() - t0 > 800 && !doc.hidden; }
+  // 화면 사진을 찍고 update를 한 뒤 cls 쪽으로 밀기 (cls에 공백으로 여러 개 가능)
+  function vt(cls, update, wait, done) {
+    var fin = function () { if (done) try { done(); } catch (e) {} };
+    var soft = cls === 'vt-fade';
+    if (!canVT(soft) || window.__vtBusy) { update(); flush(); fin(); return; }
+    cls = cls.split(' ');
+    window.__vtBusy = true; cls.forEach(function (c) { root.classList.add(c); });
     var t;
     try {
       t = doc.startViewTransition(function () {
         update(); flush();
         return wait ? wait() : null;
       });
-    } catch (e) { root.classList.remove(cls); window.__vtBusy = false; update(); flush(); return; }
-    var end = function () { root.classList.remove(cls); window.__vtBusy = false; flush(); };
+    } catch (e) { cls.forEach(function (c) { root.classList.remove(c); }); window.__vtBusy = false; update(); flush(); fin(); return; }
+    var end = function () { cls.forEach(function (c) { root.classList.remove(c); }); fin(); window.__vtBusy = false; flush(); };
+    if (t.ready && t.ready.catch) t.ready.catch(function () {});
     t.finished.then(end, end);
   }
   // 틀(iframe) 과목을 처음 열 때는 화면이 그려질 때까지 조금 기다림 (최대 0.6초)
@@ -14680,15 +14712,51 @@ html.vt-pop::view-transition-new(root) { animation: vt-in-l .42s cubic-bezier(.3
   }
   function homeRings() { if (A.calm()) return; ringsFromZero(); try { if (window.__homePaint) window.__homePaint(); } catch (e) {} }
 
-  /* 홈 ↔ 과목 */
+  /* 홈 ↔ 과목: 누른 과목 카드가 커져서 과목 화면이 되고, 돌아올 때는 그 카드로 줄어듦 */
+  var src = null, srcT = 0, from = null, VN = 'viewTransitionName';
+  home.addEventListener('click', function (e) {
+    var c = e.target.closest && e.target.closest('.hsub, #home-cont');
+    if (c) { src = c; srcT = Date.now(); }
+  }, true);
+  function shown(el) {
+    if (!el || el.hidden || !el.getClientRects().length) return false;
+    var r = el.getBoundingClientRect(), h = window.innerHeight || doc.documentElement.clientHeight;
+    return r.height > 20 && r.top < h - 40 && r.bottom > 40;
+  }
+  function cardFor(s) {
+    var c = (src && Date.now() - srcT < 1500 && src.getAttribute('data-k') === s) ? src : null;
+    src = null;
+    return c || home.querySelector('.hsub[data-k="' + s + '"]');
+  }
+  function screenFor(s) { return s === 'ks' ? doc.body : doc.getElementById(s + '-wrap'); }
+  function curSubj() { var w = ['sa', 'en'].filter(function (k) { var e = doc.getElementById(k + '-wrap'); return e && !e.hidden; }); return w[0] || 'ks'; }
+  function radius(c) { root.style.setProperty('--vt-r', (parseFloat(getComputedStyle(c).borderTopLeftRadius) || 24) + 'px'); }
+  function clearNames(l) { l.forEach(function (e) { if (e) e.style[VN] = ''; }); }
   var orig = window.saSubject;
   if (typeof orig === 'function') {
     window.saSubject = function (s) {
       var toHome = s === 'home', wasHome = !home.hidden;
       if (toHome === wasHome && toHome) { orig(s); return; }
+      if (A.calm()) { vt('vt-fade', function () { orig(s); }); return; }
       if (toHome) {
-        vt('vt-pop', function () { if (!A.calm()) ringsFromZero(); orig(s); });
+        var k = curSubj(), sc = screenFor(k), back = (from && from.getAttribute('data-k') === k && !from.hidden) ? from : home.querySelector('.hsub[data-k="' + k + '"]');
+        if (!wasHome && sc && back && !window.__vtBusy) {
+          sc.style[VN] = 'subj'; radius(back);
+          vt('vt-card vt-card-pop', function () {
+            ringsFromZero(); orig(s); sc.style[VN] = '';
+            if (shown(back)) back.style[VN] = 'subj';           // 카드가 화면 밖이면 그냥 화면만 사라짐
+          }, null, function () { clearNames([sc, back]); });
+          return;
+        }
+        vt('vt-pop', function () { ringsFromZero(); orig(s); });
       } else {
+        var c = wasHome ? cardFor(s) : null, to = screenFor(s);
+        if (c && shown(c) && to && !window.__vtBusy) {
+          from = c; c.style[VN] = 'subj'; radius(c);
+          var ready = (s === 'sa' || s === 'en') ? frameReady(s) : null;
+          vt('vt-card vt-card-push', function () { orig(s); c.style[VN] = ''; to.style[VN] = 'subj'; }, ready, function () { clearNames([c, to]); });
+          return;
+        }
         vt('vt-push', function () { orig(s); }, (s === 'sa' || s === 'en') ? frameReady(s) : null);
       }
     };
@@ -15683,7 +15751,7 @@ html:has(.ink-fab[aria-pressed="true"]) #p-drill .start[data-dstart], html:has(.
     disarm();
     e.preventDefault(); e.stopImmediatePropagation();
     b.__txt = b.textContent; armedBtn = b;
-    b.textContent = '한 번 더 누르면 지워요'; b.classList.add('armed'); b.setAttribute('aria-live', 'polite');
+    b.textContent = '한 번 더 누르면 답이 지워져요'; b.classList.add('armed'); b.setAttribute('aria-live', 'polite');
     timer = setTimeout(disarm, 3500);
   }, true);
 })();

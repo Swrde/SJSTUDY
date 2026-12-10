@@ -337,8 +337,8 @@
     throw Err('BUSY');
   }
   function say(c) {
-    return c === 'NETWORK' ? '인터넷이 안 돼서 다음에 맞출게요' : c === 'BUSY' ? '다른 기기와 동시에 올리는 중이라 다음에 다시 할게요'
-      : c === 'PERMISSION_DENIED' ? '서버 규칙 때문에 기록을 맞추지 못했어요' : '기록을 맞추다 문제가 생겼어요 (' + (c || '?') + ')';
+    return c === 'NETWORK' ? '인터넷이 안 돼서 다음에 동기화할게요' : c === 'BUSY' ? '다른 기기와 동시에 올리는 중이라 다음에 다시 할게요'
+      : c === 'PERMISSION_DENIED' ? '서버에서 막혀 동기화하지 못했어요' : '동기화하다 문제가 생겼어요 (' + (c || '?') + ')';
   }
   function run() {
     if (!A.me()) return Promise.resolve(false);
@@ -368,10 +368,10 @@
   }
   function ago(t) {
     var s = Math.max(0, Math.round((Date.now() - t) / 1000));
-    if (s < 60) return '방금 맞췄어요';
-    if (s < 3600) return Math.floor(s / 60) + '분 전에 맞췄어요';
-    if (s < 86400) return Math.floor(s / 3600) + '시간 전에 맞췄어요';
-    return Math.floor(s / 86400) + '일 전에 맞췄어요';
+    if (s < 60) return '방금 동기화했어요';
+    if (s < 3600) return Math.floor(s / 60) + '분 전에 동기화했어요';
+    if (s < 86400) return Math.floor(s / 3600) + '시간 전에 동기화했어요';
+    return Math.floor(s / 86400) + '일 전에 동기화했어요';
   }
 
   W.__webSync = {
@@ -380,10 +380,10 @@
     busy: function () { return !!running; },
     status: function () {
       if (!A.me()) return '로그인하면 안드로이드 앱과 기록이 이어져요';
-      if (running) return '기록을 맞추는 중…';
+      if (running) return '동기화하는 중…';
       var s = st();
       if (s.err) return s.err;
-      return s.last ? ago(s.last) : '아직 맞추지 않았어요';
+      return s.last ? ago(s.last) : '아직 동기화하지 않았어요';
     },
     _m: M
   };
