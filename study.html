@@ -7782,6 +7782,9 @@ label.check input[type="checkbox"] { width: 22px; height: 22px; flex: none; }
 #m-sets button.gd::after { content: "✓"; margin-left: 3px; font-size: 12px; color: var(--subj); }
 #m-sets button.gd[aria-pressed="true"]::after { color: inherit; }
 #m-score { color: var(--subj) !important; }
+/* 통합사회 결과: 내 답은 빨강, 정답은 과목 색(초록) */
+.wl .wl-m { color: var(--pen); font-weight: 600; }
+.wl b.wl-a { color: var(--subj); }
 </style>
 </head>
 <body>
@@ -8695,7 +8698,7 @@ window.__tbPinch = function (o) {
     var w = LS.get('sa-ox-wrong', []);
     try { var Q = window.__qs || (window.parent !== window ? window.parent.__qs : null); if (Q) Q('ox', q.id, right, w.indexOf(q.id) < 0); } catch (e) {}   // 많이 틀린 문제 모으기 (원래 틀린 문제는 모두의 기록에서 빼고 내 기록에만)
     if (right) { run.ok++; w = w.filter(function (id) { return id !== q.id; }); }
-    else { run.bad++; run.wrong.push(q); if (w.indexOf(q.id) < 0) w.push(q.id); }
+    else { run.bad++; run.wrong.push(q); (run.picks = run.picks || {})[q.id] = i; if (w.indexOf(q.id) < 0) w.push(q.id); }
     try { var qh = oxBox.querySelector('.qhead span:last-child'); if (qh) qh.textContent = '맞힘 ' + run.ok + ' · 틀림 ' + run.bad; } catch (e) {}   // 답하자마자 숫자 바꾸기 (2026-12-10)
     LS.set('sa-ox-wrong', w);
     // 홈 화면 진도 링: 지금 맞힌 상태인 문제
@@ -8715,7 +8718,9 @@ window.__tbPinch = function (o) {
     h += '<p class="lead">' + (done ? '정답률 ' + Math.round(run.ok / done * 100) + '%' : '푼 문제가 없어요') + '</p>';
     if (run.wrong.length) {
       h += '<p class="opt-g">틀린 문제</p><ul class="wl">';
-      run.wrong.forEach(function (q) { h += '<li>' + esc(q.q) + '<br><b>정답: ' + esc(q.t === 'ox' ? '[' + q.g + '] ' + (q.a === 0 ? 'O' : 'X') : q.o[q.a]) + '</b></li>'; });
+      run.wrong.forEach(function (q) {   // 내 답(빨강) → 정답(과목 색), 2026-12-10
+        var mk = run.picks && run.picks[q.id], tx = function (k) { return q.t === 'ox' ? (k === 0 ? 'O' : 'X') : q.o[k]; };
+        h += '<li>' + esc(q.q) + (mk != null ? '<br><span class="wl-m">내 답: ' + esc(tx(mk)) + '</span>' : '') + '<br><b class="wl-a">정답: ' + esc(q.t === 'ox' ? '[' + q.g + '] ' + tx(q.a) : tx(q.a)) + '</b></li>'; });
       h += '</ul><button type="button" class="go" id="ox-rw">틀린 문제 다시 풀기</button>';
     }
     h += '<button type="button" class="link" id="ox-home">처음으로</button></div>';
@@ -8805,7 +8810,7 @@ window.__tbPinch = function (o) {
     var w = LS.get('sa-uq-wrong', []), okl = LS.get('sa-uq-ok', []);
     try { var Q = window.__qs || (window.parent !== window ? window.parent.__qs : null); if (Q) Q('sa', q.id, right, w.indexOf(q.id) < 0); } catch (e) {}   // 많이 틀린 문제 모으기 (원래 틀린 문제는 모두의 기록에서 빼고 내 기록에만)
     if (right) { uqRun.ok++; w = w.filter(function (id) { return id !== q.id; }); if (okl.indexOf(q.id) < 0) okl.push(q.id); }
-    else { uqRun.bad++; uqRun.wrong.push(q); if (w.indexOf(q.id) < 0) w.push(q.id); okl = okl.filter(function (id) { return id !== q.id; }); }
+    else { uqRun.bad++; uqRun.wrong.push(q); (uqRun.picks = uqRun.picks || {})[q.id] = i; if (w.indexOf(q.id) < 0) w.push(q.id); okl = okl.filter(function (id) { return id !== q.id; }); }
     LS.set('sa-uq-wrong', w); LS.set('sa-uq-ok', okl);
     try { var qh = uqBox.querySelector('.qhead span:last-child'); if (qh) qh.textContent = '맞힘 ' + uqRun.ok + ' · 틀림 ' + uqRun.bad; } catch (e) {}
     var ans = q.t === 'ox' ? (q.a === 0 ? 'O' : 'X') : CIRC[q.a] + ' ' + q.o[q.a];
@@ -8825,7 +8830,8 @@ window.__tbPinch = function (o) {
     if (uqRun.wrong.length) {
       h += '<p class="opt-g">틀린 문제</p><ul class="wl">';
       uqRun.wrong.forEach(function (q) {
-        h += '<li>' + esc(q.q) + '<br><b>정답: ' + esc(q.t === 'ox' ? (q.a === 0 ? 'O' : 'X') : CIRC[q.a] + ' ' + q.o[q.a]) + '</b></li>';
+        var mk = uqRun.picks && uqRun.picks[q.id], tx = function (k) { return q.t === 'ox' ? (k === 0 ? 'O' : 'X') : CIRC[k] + ' ' + q.o[k]; };
+        h += '<li>' + esc(q.q) + (mk != null ? '<br><span class="wl-m">내 답: ' + esc(tx(mk)) + '</span>' : '') + '<br><b class="wl-a">정답: ' + esc(tx(q.a)) + '</b></li>';
       });
       h += '</ul><button type="button" class="go" id="uq-rw">틀린 문제 다시 풀기</button>';
     }
@@ -9662,6 +9668,9 @@ label.check input[type="checkbox"] { width: 22px; height: 22px; flex: none; }
 #m-sets button.gd::after { content: "✓"; margin-left: 3px; font-size: 12px; color: var(--subj); }
 #m-sets button.gd[aria-pressed="true"]::after { color: inherit; }
 #m-score { color: var(--subj) !important; }
+/* 통합사회 결과: 내 답은 빨강, 정답은 과목 색(초록) */
+.wl .wl-m { color: var(--pen); font-weight: 600; }
+.wl b.wl-a { color: var(--subj); }
 </style>
 </head>
 <body>
@@ -13256,11 +13265,11 @@ window.__enApply = function (ev) {
     if (Array.isArray(ow) && ow.length) p.push('OX 오답 ' + em(ow.length) + '개');
     var mdn = (md && typeof md === 'object') ? Object.keys(md).filter(function (x) { return md[x]; }).length : 0;
     var uqo = get('sa-uq-ok');
-    setRing('sa', [[cnt(ok), 220], [cnt(uqo), 1127], [mdn, 4]]);
+    setRing('sa', [[cnt(ok), 220], [cnt(uqo), 1127], [mdn, 30]]);
     window.__ddRemain.sa = [220 - cnt(ok), 'OX {n}개'];
     p.push('OX ' + em(cnt(ok)) + '/220');
     p.push('단원 문제 ' + em(cnt(uqo)) + '/1127');
-    if (mdn) p.push('모의고사 ' + em(mdn) + '/4회 채점');
+    if (mdn) p.push('모의고사 ' + em(mdn) + '/30회 채점');   // 회차 수는 sa.html에서 셈 (예전엔 4로 고정, 2026-12-10)
     setStat('sa', p.length ? p.join('<span class="gap"></span>') : null);
     // 영어: 세 번 넘게 맞힌 단어 / 450
     var hits = get('v1800b-hits'), wr = get('v1800b-wrong'), m = 0;
@@ -15606,6 +15615,8 @@ p.run { font-size: 12px; }
 .tools[data-for="tb"] .lv .tb-rg + .tb-rg { margin-left: 8px; padding-left: 10px; border-left: 1px solid var(--line); }
 /* 암기 퀴즈·교과서 퀴즈: 설정이 길어도 '시작하기'가 늘 화면 아래에 보이게 */
 #p-drill .start[data-dstart], #p-drill .start[data-ostart] { position: sticky; bottom: 12px; z-index: 3; background: #5250DB !important; color: #fff !important; box-shadow: 0 8px 24px rgba(0, 0, 0, .3); }
+/* 필기 중에는 아래 필기 막대 위로 '시작하기'를 올림 */
+html:has(.ink-fab[aria-pressed="true"]) #p-drill .start[data-dstart], html:has(.ink-fab[aria-pressed="true"]) #p-drill .start[data-ostart] { bottom: calc(78px + env(safe-area-inset-bottom, 0px)); }
 /* 모의고사 위 줄: 점수·버튼 글자가 두 줄로 깨지지 않게 */
 .tools[data-for="mock"] .macts { flex-wrap: nowrap; }
 .tools[data-for="mock"] .macts > * { white-space: nowrap; flex: none; }
@@ -15646,6 +15657,47 @@ p.run { font-size: 12px; }
   var mo = new MutationObserver(sync);
   ['home', 'wn', 'dd', 'sa-wrap', 'en-wrap'].forEach(function (id) { var e = d.getElementById(id); if (e) mo.observe(e, { attributes: true, attributeFilter: ['hidden'] }); });
   sync();
+
+  /* 필기 중에도 위에 고정된 머리줄·탭·버튼(뒤로 가기, 과목 탭, 접기, 시작하기 등)은 톡 누르면 눌리게.
+     필기 판(#ink-cv)이 화면 전체를 덮어서, 예전엔 점이 찍혔음. 움직이면(긋기) 아무것도 안 함 */
+  var tap = null;
+  function under(x, y) {
+    var list = d.elementsFromPoint(x, y);
+    for (var i = 0; i < list.length; i++) {
+      var n = list[i];
+      if (n.id === 'ink-cv' || (n.closest && n.closest('#ink-cv,#ink-bar,#ink-pop,#ink-fab'))) continue;
+      if (n.tagName === 'IFRAME') {
+        try { var b = n.getBoundingClientRect(), cd = n.contentDocument; if (cd) { var m = cd.elementFromPoint(x - b.left, y - b.top); return m; } } catch (e) {}
+        return null;
+      }
+      return n;
+    }
+    return null;
+  }
+  function pinnedBtn(n) {
+    var b = n && n.closest ? n.closest('button, [role="tab"], a[href], .hchip') : null; if (!b) return null;
+    if (b.closest('nav.top, .top, .mini, .appbar, .tabrow, [role="tablist"], header')) return b;
+    var w = b.ownerDocument.defaultView;
+    for (var p = b; p && p.nodeType === 1 && p !== p.ownerDocument.body; p = p.parentElement) {
+      var ps = w.getComputedStyle(p).position; if (ps === 'fixed' || ps === 'sticky') return b;
+    }
+    return null;
+  }
+  d.addEventListener('pointerdown', function (e) {
+    tap = null;
+    if (!e.target || e.target.id !== 'ink-cv' || !e.target.classList.contains('on')) return;
+    var b = pinnedBtn(under(e.clientX, e.clientY)); if (!b) return;
+    tap = { id: e.pointerId, x: e.clientX, y: e.clientY, b: b, n: window.__ink ? __ink.count() : 0 };
+  }, true);
+  d.addEventListener('pointerup', function (e) {
+    if (!tap || e.pointerId !== tap.id) return;
+    var t = tap; tap = null;
+    if (Math.abs(e.clientX - t.x) >= 12 || Math.abs(e.clientY - t.y) >= 12) return;   /* 그은 것은 필기 그대로 */
+    setTimeout(function () {   /* 톡 누른 것: 찍힌 점은 되돌리고 버튼을 누름 */
+      try { if (window.__ink && __ink.count() > t.n) __ink.undo(); } catch (x) {}
+      t.b.click();
+    }, 0);
+  }, true);
 })();
 </script>
 </body>
