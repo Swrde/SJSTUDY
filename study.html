@@ -571,14 +571,14 @@ button { font: inherit; }
 #sa-wrap iframe, #en-wrap iframe { display: block; width: 100%; height: 100%; border: 0; }
 
 :root, :root[data-theme="light"] { --desk: #E8EBF3; --paper: #FFFFFF; --ink: #000000; --ink-soft: #5E5E66; --line: rgba(60, 60, 67, .22); --rule: rgba(60, 60, 67, .13);
-  --tint: rgba(118, 118, 128, .11); --band: #5E5CE6; --band-ink: #FFFFFF; --pen: #D70015; --pen-tint: rgba(255, 59, 48, .10);
-  --ok: #17803A; --ok-tint: rgba(52, 199, 89, .14); --focus: #5E5CE6; --hl: rgba(94, 92, 230, .14);
-  --subj: #5E5CE6; --mark: rgba(94, 92, 230, .14); --sel-tx: #4B49C8; --shadow: none; --bar: rgba(255, 255, 255, .5);
+  --tint: rgba(118, 118, 128, .11); --band: #5250DB; --band-ink: #FFFFFF; --pen: #D70015; --pen-tint: rgba(255, 59, 48, .10);
+  --ok: #17803A; --ok-tint: rgba(52, 199, 89, .14); --focus: #5250DB; --hl: rgba(94, 92, 230, .14);
+  --subj: #5250DB; --mark: rgba(94, 92, 230, .14); --sel-tx: #4B49C8; --shadow: none; --bar: rgba(255, 255, 255, .5);
   --amb: radial-gradient(90% 42% at 0% 0%, rgba(94, 92, 230, 0.30), rgba(94, 92, 230, 0) 72%), radial-gradient(70% 38% at 100% 48%, rgba(191, 90, 242, 0.13), rgba(191, 90, 242, 0) 72%), radial-gradient(85% 40% at 0% 100%, rgba(10, 132, 255, 0.13), rgba(10, 132, 255, 0) 72%);
   --gl: rgba(255, 255, 255, .56); --gl-rim: rgba(255, 255, 255, .72); --gl-spec: rgba(255, 255, 255, .96);
   --gl-sh: 0 1px 1px rgba(16, 24, 48, .04), 0 12px 32px rgba(16, 24, 48, .07);
   --gc: rgba(255, 255, 255, .52); --gc-rim: rgba(255, 255, 255, .78); --gc-sh: 0 1px 2px rgba(16, 24, 48, .09);
-  --band-gl: rgba(94, 92, 230, 0.9); --seg-on: rgba(255, 255, 255, .94); --seg-sh: 0 1px 3px rgba(0, 0, 0, .12);
+  --band-gl: #5250DB; --seg-on: rgba(255, 255, 255, .94); --seg-sh: 0 1px 3px rgba(0, 0, 0, .12);
   --sans: "Pretendard", "SUIT", "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", "맑은 고딕", system-ui, sans-serif; --serif: "Pretendard", "SUIT", "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", "맑은 고딕", system-ui, sans-serif; color-scheme: light; }
 @media (prefers-color-scheme: dark) {
 :root:not([data-theme="light"]) { --desk: #06070D; --paper: #1C1C1E; --ink: #FFFFFF; --ink-soft: #A1A1A8; --line: rgba(255, 255, 255, .17); --rule: rgba(255, 255, 255, .10);
@@ -7093,7 +7093,8 @@ window.__tbPinch = function (o) {
   function known(k) { return get(k, []).filter(function (id) { return byId[id]; }); }
   function nw(t) { return esc(t).replace(/&lt;[가-힣 ]+&gt;/g, '<span class="nw">$&</span>'); }   // '<보기>'가 줄 끝에서 갈라지지 않게
   function isCh4(q) { return q.t === 'mc' && q.o.length === 4 && q.o.every(function (o) { return o.length <= 12; }); }
-  function ansText(q) { return q.t === 'ox' ? (q.a === 0 ? 'O' : 'X') : isCh4(q) ? q.o[q.a] : CIRC[q.a] + ' ' + q.o[q.a]; }
+  function ansText(q, k) { if (k == null) k = q.a; return q.t === 'ox' ? (k === 0 ? 'O' : 'X') : isCh4(q) ? q.o[k] : CIRC[k] + ' ' + q.o[k]; }
+  function clue(q) { var t = String(q.d || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim(); return t.length > 90 ? t.slice(0, 88) + '…' : t; }
 
   function list() {
     run = null; screen = 'list';
@@ -7154,7 +7155,7 @@ window.__tbPinch = function (o) {
     var w = get('ks-uq-wrong', []), ok = get('ks-uq-ok', []);
     try { var Q = window.__qs || (window.parent !== window ? window.parent.__qs : null); if (Q) Q('ks', q.id, k === q.a, w.indexOf(q.id) < 0); } catch (e) {}   // 많이 틀린 문제 모으기 (원래 틀린 문제는 모두의 기록에서 빼고 내 기록에만)
     if (k === q.a) { run.ok++; w = w.filter(function (id) { return id !== q.id; }); if (ok.indexOf(q.id) < 0) ok.push(q.id); }
-    else { run.bad++; run.wrong.push(q); if (w.indexOf(q.id) < 0) w.push(q.id); ok = ok.filter(function (id) { return id !== q.id; }); }
+    else { run.bad++; run.wrong.push(q); (run.picks = run.picks || {})[q.id] = k; if (w.indexOf(q.id) < 0) w.push(q.id); ok = ok.filter(function (id) { return id !== q.id; }); }
     put('ks-uq-wrong', w); put('ks-uq-ok', ok);
     show();
     // 해설과 다음 버튼이 화면 밖이면 보이게 살짝 내림
@@ -7168,7 +7169,9 @@ window.__tbPinch = function (o) {
     if (done < run.list.length) h += '<p class="lead">' + (run.list.length - done) + '문제는 풀지 않았어요.</p>';
     if (run.wrong.length) {
       h += '<h3>틀린 문제</h3><ol class="wl">' + run.wrong.map(function (q) {
-        return '<li><p class="wl-q">' + nw(q.q) + '</p><p class="wl-a">정답: ' + esc(ansText(q)) + '</p></li>'; }).join('') + '</ol>' +
+        var mk = run.picks && run.picks[q.id], cl = clue(q);   // 결과에서도 무슨 문제였는지 알 수 있게: 자료 한 줄 + 내 답 → 정답 (2026-12-10)
+        return '<li><p class="wl-q">' + nw(q.q) + '</p>' + (cl ? '<p class="wl-d">' + esc(cl) + '</p>' : '') +
+          (mk != null ? '<p class="wl-m">내 답: ' + esc(ansText(q, mk)) + '</p>' : '') + '<p class="wl-a">정답: ' + esc(ansText(q)) + '</p></li>'; }).join('') + '</ol>' +
         '<button type="button" class="start" data-rw>틀린 문제 다시 풀기</button>';
     } else if (done) h += '<p class="lead">푼 문제를 모두 맞혔어요.</p>';
     again = run.wrong.slice(); run = null; screen = 'result';
@@ -7551,14 +7554,14 @@ body.tb-on .scroll { overflow-x: auto; }
 .tb-b.open .tb-o { border: 1.5px solid rgba(200, 28, 22, .88); }
 
 :root, :root[data-theme="light"] { --desk: #E8EBF3; --paper: #FFFFFF; --ink: #000000; --ink-soft: #5E5E66; --line: rgba(60, 60, 67, .22); --rule: rgba(60, 60, 67, .13);
-  --tint: rgba(118, 118, 128, .11); --band: #17803A; --band-ink: #FFFFFF; --pen: #D70015; --pen-tint: rgba(255, 59, 48, .10);
-  --ok: #17803A; --ok-tint: rgba(52, 199, 89, .14); --focus: #17803A; --hl: rgba(52, 199, 89, .18);
-  --subj: #17803A; --mark: rgba(52, 199, 89, .18); --sel-tx: #12692F; --shadow: none; --bar: rgba(255, 255, 255, .5);
+  --tint: rgba(118, 118, 128, .11); --band: #126B30; --band-ink: #FFFFFF; --pen: #D70015; --pen-tint: rgba(255, 59, 48, .10);
+  --ok: #17803A; --ok-tint: rgba(52, 199, 89, .14); --focus: #126B30; --hl: rgba(52, 199, 89, .18);
+  --subj: #126B30; --mark: rgba(52, 199, 89, .18); --sel-tx: #12692F; --shadow: none; --bar: rgba(255, 255, 255, .5);
   --amb: radial-gradient(90% 42% at 0% 0%, rgba(52, 199, 89, 0.27), rgba(52, 199, 89, 0) 72%), radial-gradient(70% 38% at 100% 48%, rgba(0, 199, 190, 0.15), rgba(0, 199, 190, 0) 72%), radial-gradient(85% 40% at 0% 100%, rgba(10, 132, 255, 0.10), rgba(10, 132, 255, 0) 72%);
   --gl: rgba(255, 255, 255, .56); --gl-rim: rgba(255, 255, 255, .72); --gl-spec: rgba(255, 255, 255, .96);
   --gl-sh: 0 1px 1px rgba(16, 24, 48, .04), 0 12px 32px rgba(16, 24, 48, .07);
   --gc: rgba(255, 255, 255, .52); --gc-rim: rgba(255, 255, 255, .78); --gc-sh: 0 1px 2px rgba(16, 24, 48, .09);
-  --band-gl: rgba(23, 128, 58, 0.9); --seg-on: rgba(255, 255, 255, .94); --seg-sh: 0 1px 3px rgba(0, 0, 0, .12);
+  --band-gl: #126B30; --seg-on: rgba(255, 255, 255, .94); --seg-sh: 0 1px 3px rgba(0, 0, 0, .12);
   --sans: "Pretendard", "SUIT", "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", "맑은 고딕", system-ui, sans-serif; --serif: "Pretendard", "SUIT", "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", "맑은 고딕", system-ui, sans-serif; color-scheme: light; }
 @media (prefers-color-scheme: dark) {
 :root:not([data-theme="light"]) { --desk: #06070D; --paper: #1C1C1E; --ink: #FFFFFF; --ink-soft: #A1A1A8; --line: rgba(255, 255, 255, .17); --rule: rgba(255, 255, 255, .10);
@@ -7774,8 +7777,11 @@ button.armed { background: #D70015 !important; color: #fff !important; border-co
 .opt .k:not(.c) { border-radius: 50%; }
 /* 영어 체크 상자 18px → 22px */
 label.check input[type="checkbox"] { width: 22px; height: 22px; flex: none; }
-/* 통합사회 모의고사 회차 버튼 키우기 */
+/* 통합사회 모의고사 회차 버튼 키우기, 채점한 회차 ✓, 점수는 과목 색 (빨강은 틀린 답에만) */
 #m-sets button { min-height: 36px; }
+#m-sets button.gd::after { content: "✓"; margin-left: 3px; font-size: 12px; color: var(--subj); }
+#m-sets button.gd[aria-pressed="true"]::after { color: inherit; }
+#m-score { color: var(--subj) !important; }
 </style>
 </head>
 <body>
@@ -8690,6 +8696,7 @@ window.__tbPinch = function (o) {
     try { var Q = window.__qs || (window.parent !== window ? window.parent.__qs : null); if (Q) Q('ox', q.id, right, w.indexOf(q.id) < 0); } catch (e) {}   // 많이 틀린 문제 모으기 (원래 틀린 문제는 모두의 기록에서 빼고 내 기록에만)
     if (right) { run.ok++; w = w.filter(function (id) { return id !== q.id; }); }
     else { run.bad++; run.wrong.push(q); if (w.indexOf(q.id) < 0) w.push(q.id); }
+    try { var qh = oxBox.querySelector('.qhead span:last-child'); if (qh) qh.textContent = '맞힘 ' + run.ok + ' · 틀림 ' + run.bad; } catch (e) {}   // 답하자마자 숫자 바꾸기 (2026-12-10)
     LS.set('sa-ox-wrong', w);
     // 홈 화면 진도 링: 지금 맞힌 상태인 문제
     var okl = LS.get('sa-ox-ok', []);
@@ -8800,6 +8807,7 @@ window.__tbPinch = function (o) {
     if (right) { uqRun.ok++; w = w.filter(function (id) { return id !== q.id; }); if (okl.indexOf(q.id) < 0) okl.push(q.id); }
     else { uqRun.bad++; uqRun.wrong.push(q); if (w.indexOf(q.id) < 0) w.push(q.id); okl = okl.filter(function (id) { return id !== q.id; }); }
     LS.set('sa-uq-wrong', w); LS.set('sa-uq-ok', okl);
+    try { var qh = uqBox.querySelector('.qhead span:last-child'); if (qh) qh.textContent = '맞힘 ' + uqRun.ok + ' · 틀림 ' + uqRun.bad; } catch (e) {}
     var ans = q.t === 'ox' ? (q.a === 0 ? 'O' : 'X') : CIRC[q.a] + ' ' + q.o[q.a];
     var last = uqRun.i === uqRun.list.length - 1;
     $('#uq-fb').innerHTML = '<div class="fb' + (right ? ' ok' : '') + '"><p class="v">' + (right ? '맞았어요!' : '틀렸어요') + '</p>' +
@@ -8874,6 +8882,7 @@ window.__tbPinch = function (o) {
     $('#m-prog').textContent = done ? '' : answered + ' / ' + n + ' 답함' + (nc ? ' · 확인 ' + okc + '/' + nc + ' 맞음' : '');
     $('#m-grade').hidden = done;
     $('#m-reset').hidden = !done;
+    [].forEach.call(document.querySelectorAll('#m-sets button'), function (b) { b.classList.toggle('gd', !!mDone[b.getAttribute('data-s')]); });   // 채점한 회차 ✓ (한국사와 같게, 2026-12-10)
     $('#m-wrong').hidden = !done;
     if (!done) { p.classList.remove('only-wrong'); $('#m-wrong').setAttribute('aria-pressed', 'false'); }
   }
@@ -9163,14 +9172,14 @@ window.__topInset = function () { return parseFloat(getComputedStyle(document.do
 window.__scTop = function (el) { return el.getBoundingClientRect().top + window.__topInset(); };</en-script>
 <style>
 :root, :root[data-theme="light"] { --desk: #E8EBF3; --paper: #FFFFFF; --ink: #000000; --ink-soft: #5E5E66; --line: rgba(60, 60, 67, .22); --rule: rgba(60, 60, 67, .13);
-  --tint: rgba(118, 118, 128, .11); --band: #C55300; --band-ink: #FFFFFF; --pen: #D70015; --pen-tint: rgba(255, 59, 48, .10);
-  --ok: #17803A; --ok-tint: rgba(52, 199, 89, .14); --focus: #C55300; --hl: rgba(255, 149, 0, .18);
-  --subj: #C55300; --mark: rgba(255, 149, 0, .18); --sel-tx: #A34500; --shadow: none; --bar: rgba(255, 255, 255, .5);
+  --tint: rgba(118, 118, 128, .11); --band: #A34500; --band-ink: #FFFFFF; --pen: #D70015; --pen-tint: rgba(255, 59, 48, .10);
+  --ok: #17803A; --ok-tint: rgba(52, 199, 89, .14); --focus: #A34500; --hl: rgba(255, 149, 0, .18);
+  --subj: #A34500; --mark: rgba(255, 149, 0, .18); --sel-tx: #A34500; --shadow: none; --bar: rgba(255, 255, 255, .5);
   --amb: radial-gradient(90% 42% at 0% 0%, rgba(255, 149, 0, 0.27), rgba(255, 149, 0, 0) 72%), radial-gradient(70% 38% at 100% 48%, rgba(255, 55, 95, 0.12), rgba(255, 55, 95, 0) 72%), radial-gradient(85% 40% at 0% 100%, rgba(255, 204, 0, 0.16), rgba(255, 204, 0, 0) 72%);
   --gl: rgba(255, 255, 255, .56); --gl-rim: rgba(255, 255, 255, .72); --gl-spec: rgba(255, 255, 255, .96);
   --gl-sh: 0 1px 1px rgba(16, 24, 48, .04), 0 12px 32px rgba(16, 24, 48, .07);
   --gc: rgba(255, 255, 255, .52); --gc-rim: rgba(255, 255, 255, .78); --gc-sh: 0 1px 2px rgba(16, 24, 48, .09);
-  --band-gl: rgba(197, 83, 0, 0.9); --seg-on: rgba(255, 255, 255, .94); --seg-sh: 0 1px 3px rgba(0, 0, 0, .12);
+  --band-gl: #A34500; --seg-on: rgba(255, 255, 255, .94); --seg-sh: 0 1px 3px rgba(0, 0, 0, .12);
   --sans: "Pretendard", "SUIT", "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", "맑은 고딕", system-ui, sans-serif; --serif: "Pretendard", "SUIT", "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", "맑은 고딕", system-ui, sans-serif; color-scheme: light; }
 @media (prefers-color-scheme: dark) {
 :root:not([data-theme="light"]) { --desk: #06070D; --paper: #1C1C1E; --ink: #FFFFFF; --ink-soft: #A1A1A8; --line: rgba(255, 255, 255, .17); --rule: rgba(255, 255, 255, .10);
@@ -9648,8 +9657,11 @@ button.armed { background: #D70015 !important; color: #fff !important; border-co
 .opt .k:not(.c) { border-radius: 50%; }
 /* 영어 체크 상자 18px → 22px */
 label.check input[type="checkbox"] { width: 22px; height: 22px; flex: none; }
-/* 통합사회 모의고사 회차 버튼 키우기 */
+/* 통합사회 모의고사 회차 버튼 키우기, 채점한 회차 ✓, 점수는 과목 색 (빨강은 틀린 답에만) */
 #m-sets button { min-height: 36px; }
+#m-sets button.gd::after { content: "✓"; margin-left: 3px; font-size: 12px; color: var(--subj); }
+#m-sets button.gd[aria-pressed="true"]::after { color: inherit; }
+#m-score { color: var(--subj) !important; }
 </style>
 </head>
 <body>
@@ -13261,6 +13273,7 @@ window.__enApply = function (ev) {
     var rvE = get('v1800b-rv'), td = new Date(), tn = td.getFullYear() * 10000 + (td.getMonth() + 1) * 100 + td.getDate(), due = 0;
     if (rvE && typeof rvE === 'object' && hits) for (var rid in rvE) if (Array.isArray(rvE[rid]) && rvE[rid][1] <= tn && (hits[rid] || 0) >= 3) due++;
     if (due) ep.push('오늘 복습 ' + em(due) + '개');
+    if (Array.isArray(wr)) wr = wr.filter(function (id) { id = +id; return id >= 1351 && id <= 1800; });   // 영어 화면·오답 노트처럼 시험 범위(Day 46~60) 단어만 센다
     if (Array.isArray(wr) && wr.length) ep.push('오답 노트 ' + em(wr.length) + '개');
     setStat('en', ep.length ? ep.join('<span class="gap"></span>') : null);
     try { if (window.__wnPaint) window.__wnPaint(); } catch (e) {}
@@ -14773,6 +14786,7 @@ html.vt-pop::view-transition-new(root) { animation: vt-in-l .42s cubic-bezier(.3
 :where(:root[data-theme="dark"]) .ink-ws { border-top-color: rgba(255, 255, 255, .15); }
 
 </style>
+<script>try{if(localStorage.getItem('__ink-fab-v')!=='2'){localStorage.removeItem('__ink-fab');localStorage.setItem('__ink-fab-v','2')}}catch(e){}</script>
 <canvas id="ink-cv" class="ink-cv" aria-hidden="true"></canvas>
 <div class="ink-bar" id="ink-bar" role="toolbar" aria-label="필기 도구" hidden>
 <button type="button" class="ink-sw" data-ink="pen" aria-pressed="true" aria-label="펜 (한 번 더 누르면 색·굵기)"><i></i></button>
@@ -15541,8 +15555,40 @@ button.armed { background: #D70015 !important; color: #fff !important; border-co
 .bnav button span { font-size: 12px; }
 p.run { font-size: 12px; }
 .tools[data-for="mock"] .sets .sg { font-size: 12px; }
-/* 펜 버튼: 처음 자리를 오른쪽 아래 모서리(다음 문제·정답 확인 버튼 자리)에서 위로 올림. 끌어 옮긴 자리는 그대로 */
-.ink-fab { bottom: calc(30vh + env(safe-area-inset-bottom, 0px)); }
+/* 펜 버튼 (2차, 2026-12-10): 내용 위에 떠 있지 않고 맨 위 머리줄의 '접기(^)' 버튼 왼쪽에 들어감 → 선지·정답 표시·버튼을 안 가림.
+   필기 중에도 같은 자리에서 ✕(끄기)로 바뀌고, 도구 막대는 화면 아래(엄지 닿는 곳)에 떠서 뒤로 가기·제목을 안 가림 */
+.ink-fab { top: calc(12px + env(safe-area-inset-top, 0px)); bottom: auto; right: 62px; width: 40px; height: 40px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .5), 0 2px 8px rgba(16, 24, 48, .12); }
+.ink-fab svg { width: 20px; height: 20px; }
+.ink-bar { top: auto; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+/* 한 번 더 누르면 색·굵기가 나오는 도구: 고른 도구 아래 작은 점으로 알려 줌 */
+.ink-bar button[aria-pressed="true"][aria-label*="한 번 더"] { position: relative; }
+.ink-bar button[aria-pressed="true"][aria-label*="한 번 더"]::after { content: ""; position: absolute; left: 50%; bottom: 3px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: currentColor; }
+/* 라이트 모드 색 버튼: 흰 글씨 4.5:1 넘게 불투명한 진한 색 (theme.py SUBJ 색도 진하게 바꿈) */
+.hsub[data-k="sa"] .hchip.last { background: #126B30; }
+.cont { background: #5250DB; } .cont[data-k="sa"] { background: #126B30; } .cont[data-k="en"] { background: #A34500; }
+/* 단원 문제 결과: 틀린 문제에 자료 한 줄·내 답·정답 (정답은 초록, 내 답은 빨강) */
+#uqbox .big, #drill .big, #oq .big { color: var(--subj); }
+.wl-d { margin-top: 3px !important; font-size: 13px; line-height: 1.45; color: var(--ink-soft); }
+.wl-m { margin-top: 3px !important; color: var(--pen); font-weight: 600; }
+.wl-a { color: var(--ok, #1a7f37) !important; }
+@media (prefers-color-scheme: dark) {
+:where(:root:not([data-theme="light"])) .wl-a { color: #30D158 !important; }
+}
+:where(:root[data-theme="dark"]) .wl-a { color: #30D158 !important; }
+
+/* 한국사 빈칸표 빈칸: 네모 상자(글자 깨짐처럼 보임) → 과목 색 옅은 칸 + 밑줄 (통합사회 빈칸과 같은 모양) */
+.w:not(.on) i.e::after, .lv2 .w:not(.on) i.m::after, .lv3 .w:not(.on) i.m::after, .lv3 .w:not(.on) i.f::after {
+  border: 0; border-bottom: 2px solid var(--subj); border-radius: 3px 3px 0 0; background: var(--mark); top: 54%; height: 1.02em; aspect-ratio: auto; left: .04em; right: .04em; }
+/* 모의고사: 빨강은 틀린 답에만. 점수·결과 칸·채점한 회차 ✓는 과목 색 */
+.tools[data-for="mock"] .sets button.gd::after { color: var(--subj); }
+.tools[data-for="mock"] .sets button.gd[aria-checked="true"]::after { color: inherit; }
+.score { color: var(--subj); }
+.result { border-color: var(--subj); }
+.result h3 { color: var(--subj); }
+/* 모의고사 고른 선지를 또렷하게, '정답 확인'은 보이는 버튼으로 */
+#p-mock .c.sel { box-shadow: inset 0 0 0 2px var(--subj); background: var(--mark); border-radius: 8px; }
+#p-mock .chk:not(:disabled) { color: var(--subj); border: 1.5px solid var(--subj) !important; background: transparent; font-weight: 700; }
 /* 모의고사 회차 버튼 30px → 36px */
 .tools[data-for="mock"] .sets button { min-height: 36px; }
 /* 한국사 빈칸표: 쪽(1/4~4/4)과 전체 보기·가리기를 한 줄에 */
@@ -15584,6 +15630,22 @@ p.run { font-size: 12px; }
     b.textContent = '한 번 더 누르면 지워요'; b.classList.add('armed'); b.setAttribute('aria-live', 'polite');
     timer = setTimeout(disarm, 3500);
   }, true);
+})();
+
+(function () {
+  /* 화면 겹침: 홈·오답 노트·D-day가 떠 있으면 그 뒤에 가려진 화면은 inert (키보드·화면 읽기가 못 들어가게) */
+  var d = document;
+  function on(id) { var e = d.getElementById(id); return !!(e && !e.hidden); }
+  function set(el, v) { if (el && el.inert !== v) el.inert = v; }
+  function sync() {
+    var over = on('wn') || on('dd'), home = on('home') || over, subj = on('sa-wrap') || on('en-wrap');
+    set(d.getElementById('home'), over);
+    set(d.getElementById('sa-wrap'), home); set(d.getElementById('en-wrap'), home);
+    [d.getElementById('scroll'), d.querySelector('nav.top'), d.getElementById('mini')].forEach(function (el) { set(el, home || subj); });
+  }
+  var mo = new MutationObserver(sync);
+  ['home', 'wn', 'dd', 'sa-wrap', 'en-wrap'].forEach(function (id) { var e = d.getElementById(id); if (e) mo.observe(e, { attributes: true, attributeFilter: ['hidden'] }); });
+  sync();
 })();
 </script>
 </body>
