@@ -14671,21 +14671,12 @@ html.vt-fade::view-transition-new(root) { animation: vt-fade-in .16s linear both
     }, 0);
   }, true);
 
-  /* ── 정답/오답 (B) · 빈칸 열기 (C): 누른 자리에 새로 생긴 표시를 보고 움직임 ── */
-  var OK = ['ok', 'is-ok', 'right', 'good', 'correct'], NG = ['bad', 'is-bad', 'ng', 'wrong', 'wrongpick', 'picked-bad', 'miss'];
+  /* ── 빈칸 열기 (C): 누른 자리에 새로 열린 빈칸이 왼쪽부터 닦이듯 나타남 ── */
   var BLANK = '.w.on, .bk.open, .tb-b.open';
   function chain(x, y) {
     var out = [], el = doc.elementFromPoint(x, y);
     for (var i = 0; el && i < 5 && el !== doc.body; i++, el = el.parentElement) out.push(el);
     return out;
-  }
-  function has(el, list) { for (var i = 0; i < list.length; i++) if (el.classList.contains(list[i])) return true; return false; }
-  function okAnim(el) {
-    an(el, [{ transform: 'scale(1)' }, { transform: 'scale(1.05)' }, { transform: 'scale(1)' }], 420, SOFT, { composite: 'add' });
-    var tg = el.querySelector('.tag, em, .n, .cn'); if (tg) an(tg, [{ transform: 'scale(.3) rotate(-30deg)' }, { transform: 'none' }], 520, SPRING);
-  }
-  function ngAnim(el) {
-    an(el, [{ transform: 'none' }, { transform: 'translateX(-9px)' }, { transform: 'translateX(8px)' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(4px)' }, { transform: 'translateX(-2px)' }, { transform: 'none' }], 420, 'ease-out', { composite: 'add' });
   }
   function wipe(el) { an(el, [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], 420, ZOOM); }
   var pre = null;
@@ -14693,26 +14684,136 @@ html.vt-fade::view-transition-new(root) { animation: vt-fade-in .16s linear both
     if (calm()) { pre = null; return; }
     var x = e.clientX, y = e.clientY;
     if (!x && !y && e.target.getBoundingClientRect) { var r = e.target.getBoundingClientRect(); x = r.left + r.width / 2; y = r.top + r.height / 2; }
-    pre = { x: x, y: y, els: chain(x, y).map(function (el) { return [el, el.className && el.className.baseVal === undefined ? el.className : '']; }) };
+    pre = { x: x, y: y, els: chain(x, y).map(function (el) { return [el, typeof el.className === 'string' ? el.className : '']; }) };
   }, true);
   doc.addEventListener('click', function () {
     var p = pre; pre = null; if (!p) return;
     var look = function () {
       var els = chain(p.x, p.y);
       for (var i = 0; i < els.length; i++) {
-        var el = els[i]; if (!el.classList) continue;
+        var el = els[i]; if (!el.classList || !el.matches || !el.matches(BLANK)) continue;
         var before = null;
         for (var j = 0; j < p.els.length; j++) if (p.els[j][0] === el) before = p.els[j][1];
-        if (before !== null && before === el.className) continue;
-        if (el.matches && el.matches(BLANK)) { wipe(el); return; }
-        if (el.tagName === 'BUTTON' || el.classList.contains('opt') || el.getAttribute('role') === 'radio') {
-          if (has(el, OK)) { okAnim(el); return; }
-          if (has(el, NG)) { ngAnim(el); return; }
-        }
+        if (before !== el.className) { wipe(el); return; }
       }
     };
     if (window.requestAnimationFrame) requestAnimationFrame(function () { setTimeout(look, 0); }); else setTimeout(look, 16);
   });
+
+  /* ── 정답/오답 (2026-12-10 다시 만듦) ──
+     답을 고르거나 '정답 확인'·'확인'을 누른 뒤 0.7초 동안만 화면 바뀜을 지켜보고,
+     맞은 선지·틀린 선지·정답 표시·결과 줄(.fb .verdict)을 찾아 한 번만 움직임.
+     맞힘: 고른 선지가 살짝 눌렸다 올라오고, 테두리 색 고리가 바깥에서 조여 들며 자리 잡음 + 번호가 톡.
+     틀림: 고른 선지가 짧게 좌우로 흔들리고, 0.2초 뒤 정답 선지에 고리가 조여 들어 눈이 정답으로 감.
+     동작 줄이기: 움직임(크기·흔들림)은 빼고 고리가 제자리에서 나타났다 사라지는 것만 (무엇이 맞고 틀렸는지는 그대로 보이게). */
+  var OK = ['ok', 'is-ok', 'right', 'key', 'correct'], NG = ['bad', 'is-bad', 'wrongpick', 'picked-bad', 'miss'];
+  var CHOICE = '.dc, .c, .op, .uq-op, .opt, [data-pick], .oxs button, .ch4 button, #ox-ch button, #uq-ch button, [role="radio"]';
+  var CHECK = '.chk, .mchk';
+  var VERDICT = '.fb, .verdict';
+  var BADGE = '.dn, .cn, .k, .n';
+  var VOK = OK.concat(['good']), VNG = NG.concat(['ng', 'wrong']);
+  var LAND = 'cubic-bezier(.16,1,.3,1)';
+  function has(el, list) { for (var i = 0; i < list.length; i++) if (el.classList.contains(list[i])) return true; return false; }
+  function gained(el, old, list) {
+    var was = ' ' + (old || '') + ' ';
+    for (var i = 0; i < list.length; i++) if (el.classList.contains(list[i]) && was.indexOf(' ' + list[i] + ' ') < 0) return true;
+    return false;
+  }
+  // 고리 색: 선지 테두리 색(정답 초록·오답 빨강). 테두리가 없거나 회색이면 글자 색, 그것도 회색이면 앱의 맞음/틀림 색
+  function gray(c) { var m = /rgba?\(([^)]+)\)/.exec(c || ''); if (!m) return true; var v = m[1].split(',').map(parseFloat); if (v.length > 3 && v[3] === 0) return true; return Math.max(v[0], v[1], v[2]) - Math.min(v[0], v[1], v[2]) < 40; }
+  function tone(el, bad) {
+    var cs = getComputedStyle(el), c = parseFloat(cs.borderTopWidth) ? cs.borderTopColor : '';
+    if (gray(c)) c = cs.color;
+    if (gray(c)) { var th = doc.documentElement.getAttribute('data-theme'), dark = th ? th !== 'light' : !(window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches); c = bad ? (dark ? 'rgb(255, 105, 97)' : 'rgb(215, 0, 21)') : (dark ? 'rgb(48, 209, 88)' : 'rgb(36, 138, 61)'); }
+    return c;
+  }
+  function fade(c) { var m = /rgba?\(([^)]+)\)/.exec(c || ''); if (!m) return 'transparent'; var v = m[1].split(',').slice(0, 3).join(','); return 'rgba(' + v + ',0)'; }
+  function stop(el) { if (el.__fx) { el.__fx.forEach(function (a) { try { a.cancel(); } catch (x) {} }); } el.__fx = []; }
+  function keep(el, a) { if (a) el.__fx.push(a); }
+  // 고리: 바깥(7px)에서 테두리 자리로 조여 들며 진해졌다가 사라짐. 동작 줄이기면 제자리에서 나타났다 사라짐.
+  function ring(el, delay, bad) {
+    var c = tone(el, bad), z = fade(c);
+    var far = calm() ? '1px' : '7px';
+    keep(el, an(el, [
+      { outlineStyle: 'solid', outlineWidth: '2px', outlineColor: z, outlineOffset: far },
+      { outlineStyle: 'solid', outlineWidth: '2px', outlineColor: c, outlineOffset: '1px', offset: .45 },
+      { outlineStyle: 'solid', outlineWidth: '2px', outlineColor: z, outlineOffset: '1px' }
+    ], calm() ? 520 : 560, LAND, { delay: delay || 0, fill: 'backwards' }));
+  }
+  function rightFx(el) {
+    stop(el); ring(el, 0);
+    if (calm()) return;
+    keep(el, an(el, [{ transform: 'scale(1)' }, { transform: 'scale(.975)', offset: .25 }, { transform: 'scale(1.015)', offset: .6 }, { transform: 'scale(1)' }], 340, 'ease-out', { composite: 'add' }));
+    var bd = el.querySelector(BADGE);
+    if (bd) keep(el, an(bd, [{ transform: 'scale(.55)' }, { transform: 'scale(1)' }], 420, SPRING, { composite: 'add' }));
+  }
+  function wrongFx(el) {
+    stop(el);
+    if (calm()) { ring(el, 0, true); return; }
+    keep(el, an(el, [{ transform: 'none' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(5px)' }, { transform: 'translateX(-3px)' }, { transform: 'translateX(1.5px)' }, { transform: 'none' }], 320, 'ease-out', { composite: 'add' }));
+  }
+  function answerFx(el, delay) { stop(el); ring(el, delay); }
+  function verdictFx(el) {
+    if (!el.getClientRects().length) return;
+    var kf = calm() ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }];
+    an(el, kf, 260, LAND, { delay: calm() ? 0 : 60, fill: 'backwards' });
+  }
+  var armed = 0, mo = null, seen = null, timer = 0, ran = false;
+  function collect(list) {
+    list.forEach(function (m) {
+      if (m.type === 'attributes') {
+        var el = m.target; if (!el.classList || !el.matches) return;
+        if (el.matches(CHOICE)) {
+          if (gained(el, m.oldValue, NG)) seen.ng.push(el);
+          else if (gained(el, m.oldValue, OK)) seen.ok.push(el);
+        } else if (el.matches(VERDICT) && (gained(el, m.oldValue, VOK) || gained(el, m.oldValue, VNG))) seen.v.push(el);
+      } else {
+        [].forEach.call(m.addedNodes, function (n) {
+          if (n.nodeType !== 1) return;
+          var all = [n].concat([].slice.call(n.querySelectorAll(CHOICE + ',' + VERDICT)));
+          all.forEach(function (el) {
+            if (!el.matches) return;
+            if (el.matches(CHOICE)) { if (has(el, NG)) seen.ng.push(el); else if (has(el, OK)) seen.ok.push(el); }
+            else if (el.matches(VERDICT)) seen.v.push(el);
+          });
+        });
+      }
+    });
+  }
+  function uniq(a) { return a.filter(function (x, i) { return a.indexOf(x) === i && x.isConnected; }); }
+  function play() {
+    timer = 0; if (ran || !seen) return;
+    var ng = uniq(seen.ng), ok = uniq(seen.ok), v = uniq(seen.v);
+    if (!ng.length && !ok.length && !v.length) return;
+    ran = true; disarm();
+    if (ng.length > 1 || ok.length > 3) return;               // 한꺼번에 채점(여러 문제)은 움직이지 않음
+    if (ng.length) { wrongFx(ng[0]); ok.forEach(function (el) { answerFx(el, calm() ? 120 : 220); }); }
+    else ok.forEach(rightFx);
+    if (!ng.length && !ok.length) {                            // 철자 쓰기처럼 선지가 없는 문제: 입력칸으로
+      var bad = v.some(function (el) { return has(el, VNG); });
+      var inp = doc.querySelector('#spellInput, #bogiForm input');
+      if (inp && inp.getClientRects().length) { if (bad) wrongFx(inp); else rightFx(inp); }
+    }
+    v.slice(0, 1).forEach(verdictFx);
+  }
+  function disarm() { if (mo) { try { mo.disconnect(); } catch (x) {} } clearTimeout(armed); armed = 0; }
+  function arm() {
+    if (!window.MutationObserver) return;
+    disarm(); seen = { ok: [], ng: [], v: [] }; ran = false;
+    mo = mo || new MutationObserver(function (list) {
+      if (!seen) return; collect(list);
+      if (!timer) timer = setTimeout(function () { (window.requestAnimationFrame || setTimeout)(play); }, 0);
+    });
+    mo.observe(doc.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'], attributeOldValue: true });
+    armed = setTimeout(function () { disarm(); seen = null; }, 700);
+  }
+  doc.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest(CHOICE + ',' + CHECK);
+    if (!t || t.disabled || t.getAttribute('aria-disabled') === 'true' || t.closest('[data-noanim]')) return;
+    arm();
+  }, true);
+  doc.addEventListener('submit', arm, true);
+  doc.addEventListener('keydown', function (e) { if (/^[1-5oOxX]$/.test(e.key) && !/INPUT|TEXTAREA/.test((e.target && e.target.tagName) || '')) arm(); }, true);
 })();
 </script>
 <script>
@@ -14791,21 +14892,12 @@ html.vt-fade::view-transition-new(root) { animation: vt-fade-in .16s linear both
     }, 0);
   }, true);
 
-  /* ── 정답/오답 (B) · 빈칸 열기 (C): 누른 자리에 새로 생긴 표시를 보고 움직임 ── */
-  var OK = ['ok', 'is-ok', 'right', 'good', 'correct'], NG = ['bad', 'is-bad', 'ng', 'wrong', 'wrongpick', 'picked-bad', 'miss'];
+  /* ── 빈칸 열기 (C): 누른 자리에 새로 열린 빈칸이 왼쪽부터 닦이듯 나타남 ── */
   var BLANK = '.w.on, .bk.open, .tb-b.open';
   function chain(x, y) {
     var out = [], el = doc.elementFromPoint(x, y);
     for (var i = 0; el && i < 5 && el !== doc.body; i++, el = el.parentElement) out.push(el);
     return out;
-  }
-  function has(el, list) { for (var i = 0; i < list.length; i++) if (el.classList.contains(list[i])) return true; return false; }
-  function okAnim(el) {
-    an(el, [{ transform: 'scale(1)' }, { transform: 'scale(1.05)' }, { transform: 'scale(1)' }], 420, SOFT, { composite: 'add' });
-    var tg = el.querySelector('.tag, em, .n, .cn'); if (tg) an(tg, [{ transform: 'scale(.3) rotate(-30deg)' }, { transform: 'none' }], 520, SPRING);
-  }
-  function ngAnim(el) {
-    an(el, [{ transform: 'none' }, { transform: 'translateX(-9px)' }, { transform: 'translateX(8px)' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(4px)' }, { transform: 'translateX(-2px)' }, { transform: 'none' }], 420, 'ease-out', { composite: 'add' });
   }
   function wipe(el) { an(el, [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], 420, ZOOM); }
   var pre = null;
@@ -14813,26 +14905,136 @@ html.vt-fade::view-transition-new(root) { animation: vt-fade-in .16s linear both
     if (calm()) { pre = null; return; }
     var x = e.clientX, y = e.clientY;
     if (!x && !y && e.target.getBoundingClientRect) { var r = e.target.getBoundingClientRect(); x = r.left + r.width / 2; y = r.top + r.height / 2; }
-    pre = { x: x, y: y, els: chain(x, y).map(function (el) { return [el, el.className && el.className.baseVal === undefined ? el.className : '']; }) };
+    pre = { x: x, y: y, els: chain(x, y).map(function (el) { return [el, typeof el.className === 'string' ? el.className : '']; }) };
   }, true);
   doc.addEventListener('click', function () {
     var p = pre; pre = null; if (!p) return;
     var look = function () {
       var els = chain(p.x, p.y);
       for (var i = 0; i < els.length; i++) {
-        var el = els[i]; if (!el.classList) continue;
+        var el = els[i]; if (!el.classList || !el.matches || !el.matches(BLANK)) continue;
         var before = null;
         for (var j = 0; j < p.els.length; j++) if (p.els[j][0] === el) before = p.els[j][1];
-        if (before !== null && before === el.className) continue;
-        if (el.matches && el.matches(BLANK)) { wipe(el); return; }
-        if (el.tagName === 'BUTTON' || el.classList.contains('opt') || el.getAttribute('role') === 'radio') {
-          if (has(el, OK)) { okAnim(el); return; }
-          if (has(el, NG)) { ngAnim(el); return; }
-        }
+        if (before !== el.className) { wipe(el); return; }
       }
     };
     if (window.requestAnimationFrame) requestAnimationFrame(function () { setTimeout(look, 0); }); else setTimeout(look, 16);
   });
+
+  /* ── 정답/오답 (2026-12-10 다시 만듦) ──
+     답을 고르거나 '정답 확인'·'확인'을 누른 뒤 0.7초 동안만 화면 바뀜을 지켜보고,
+     맞은 선지·틀린 선지·정답 표시·결과 줄(.fb .verdict)을 찾아 한 번만 움직임.
+     맞힘: 고른 선지가 살짝 눌렸다 올라오고, 테두리 색 고리가 바깥에서 조여 들며 자리 잡음 + 번호가 톡.
+     틀림: 고른 선지가 짧게 좌우로 흔들리고, 0.2초 뒤 정답 선지에 고리가 조여 들어 눈이 정답으로 감.
+     동작 줄이기: 움직임(크기·흔들림)은 빼고 고리가 제자리에서 나타났다 사라지는 것만 (무엇이 맞고 틀렸는지는 그대로 보이게). */
+  var OK = ['ok', 'is-ok', 'right', 'key', 'correct'], NG = ['bad', 'is-bad', 'wrongpick', 'picked-bad', 'miss'];
+  var CHOICE = '.dc, .c, .op, .uq-op, .opt, [data-pick], .oxs button, .ch4 button, #ox-ch button, #uq-ch button, [role="radio"]';
+  var CHECK = '.chk, .mchk';
+  var VERDICT = '.fb, .verdict';
+  var BADGE = '.dn, .cn, .k, .n';
+  var VOK = OK.concat(['good']), VNG = NG.concat(['ng', 'wrong']);
+  var LAND = 'cubic-bezier(.16,1,.3,1)';
+  function has(el, list) { for (var i = 0; i < list.length; i++) if (el.classList.contains(list[i])) return true; return false; }
+  function gained(el, old, list) {
+    var was = ' ' + (old || '') + ' ';
+    for (var i = 0; i < list.length; i++) if (el.classList.contains(list[i]) && was.indexOf(' ' + list[i] + ' ') < 0) return true;
+    return false;
+  }
+  // 고리 색: 선지 테두리 색(정답 초록·오답 빨강). 테두리가 없거나 회색이면 글자 색, 그것도 회색이면 앱의 맞음/틀림 색
+  function gray(c) { var m = /rgba?\(([^)]+)\)/.exec(c || ''); if (!m) return true; var v = m[1].split(',').map(parseFloat); if (v.length > 3 && v[3] === 0) return true; return Math.max(v[0], v[1], v[2]) - Math.min(v[0], v[1], v[2]) < 40; }
+  function tone(el, bad) {
+    var cs = getComputedStyle(el), c = parseFloat(cs.borderTopWidth) ? cs.borderTopColor : '';
+    if (gray(c)) c = cs.color;
+    if (gray(c)) { var th = doc.documentElement.getAttribute('data-theme'), dark = th ? th !== 'light' : !(window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches); c = bad ? (dark ? 'rgb(255, 105, 97)' : 'rgb(215, 0, 21)') : (dark ? 'rgb(48, 209, 88)' : 'rgb(36, 138, 61)'); }
+    return c;
+  }
+  function fade(c) { var m = /rgba?\(([^)]+)\)/.exec(c || ''); if (!m) return 'transparent'; var v = m[1].split(',').slice(0, 3).join(','); return 'rgba(' + v + ',0)'; }
+  function stop(el) { if (el.__fx) { el.__fx.forEach(function (a) { try { a.cancel(); } catch (x) {} }); } el.__fx = []; }
+  function keep(el, a) { if (a) el.__fx.push(a); }
+  // 고리: 바깥(7px)에서 테두리 자리로 조여 들며 진해졌다가 사라짐. 동작 줄이기면 제자리에서 나타났다 사라짐.
+  function ring(el, delay, bad) {
+    var c = tone(el, bad), z = fade(c);
+    var far = calm() ? '1px' : '7px';
+    keep(el, an(el, [
+      { outlineStyle: 'solid', outlineWidth: '2px', outlineColor: z, outlineOffset: far },
+      { outlineStyle: 'solid', outlineWidth: '2px', outlineColor: c, outlineOffset: '1px', offset: .45 },
+      { outlineStyle: 'solid', outlineWidth: '2px', outlineColor: z, outlineOffset: '1px' }
+    ], calm() ? 520 : 560, LAND, { delay: delay || 0, fill: 'backwards' }));
+  }
+  function rightFx(el) {
+    stop(el); ring(el, 0);
+    if (calm()) return;
+    keep(el, an(el, [{ transform: 'scale(1)' }, { transform: 'scale(.975)', offset: .25 }, { transform: 'scale(1.015)', offset: .6 }, { transform: 'scale(1)' }], 340, 'ease-out', { composite: 'add' }));
+    var bd = el.querySelector(BADGE);
+    if (bd) keep(el, an(bd, [{ transform: 'scale(.55)' }, { transform: 'scale(1)' }], 420, SPRING, { composite: 'add' }));
+  }
+  function wrongFx(el) {
+    stop(el);
+    if (calm()) { ring(el, 0, true); return; }
+    keep(el, an(el, [{ transform: 'none' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(5px)' }, { transform: 'translateX(-3px)' }, { transform: 'translateX(1.5px)' }, { transform: 'none' }], 320, 'ease-out', { composite: 'add' }));
+  }
+  function answerFx(el, delay) { stop(el); ring(el, delay); }
+  function verdictFx(el) {
+    if (!el.getClientRects().length) return;
+    var kf = calm() ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }];
+    an(el, kf, 260, LAND, { delay: calm() ? 0 : 60, fill: 'backwards' });
+  }
+  var armed = 0, mo = null, seen = null, timer = 0, ran = false;
+  function collect(list) {
+    list.forEach(function (m) {
+      if (m.type === 'attributes') {
+        var el = m.target; if (!el.classList || !el.matches) return;
+        if (el.matches(CHOICE)) {
+          if (gained(el, m.oldValue, NG)) seen.ng.push(el);
+          else if (gained(el, m.oldValue, OK)) seen.ok.push(el);
+        } else if (el.matches(VERDICT) && (gained(el, m.oldValue, VOK) || gained(el, m.oldValue, VNG))) seen.v.push(el);
+      } else {
+        [].forEach.call(m.addedNodes, function (n) {
+          if (n.nodeType !== 1) return;
+          var all = [n].concat([].slice.call(n.querySelectorAll(CHOICE + ',' + VERDICT)));
+          all.forEach(function (el) {
+            if (!el.matches) return;
+            if (el.matches(CHOICE)) { if (has(el, NG)) seen.ng.push(el); else if (has(el, OK)) seen.ok.push(el); }
+            else if (el.matches(VERDICT)) seen.v.push(el);
+          });
+        });
+      }
+    });
+  }
+  function uniq(a) { return a.filter(function (x, i) { return a.indexOf(x) === i && x.isConnected; }); }
+  function play() {
+    timer = 0; if (ran || !seen) return;
+    var ng = uniq(seen.ng), ok = uniq(seen.ok), v = uniq(seen.v);
+    if (!ng.length && !ok.length && !v.length) return;
+    ran = true; disarm();
+    if (ng.length > 1 || ok.length > 3) return;               // 한꺼번에 채점(여러 문제)은 움직이지 않음
+    if (ng.length) { wrongFx(ng[0]); ok.forEach(function (el) { answerFx(el, calm() ? 120 : 220); }); }
+    else ok.forEach(rightFx);
+    if (!ng.length && !ok.length) {                            // 철자 쓰기처럼 선지가 없는 문제: 입력칸으로
+      var bad = v.some(function (el) { return has(el, VNG); });
+      var inp = doc.querySelector('#spellInput, #bogiForm input');
+      if (inp && inp.getClientRects().length) { if (bad) wrongFx(inp); else rightFx(inp); }
+    }
+    v.slice(0, 1).forEach(verdictFx);
+  }
+  function disarm() { if (mo) { try { mo.disconnect(); } catch (x) {} } clearTimeout(armed); armed = 0; }
+  function arm() {
+    if (!window.MutationObserver) return;
+    disarm(); seen = { ok: [], ng: [], v: [] }; ran = false;
+    mo = mo || new MutationObserver(function (list) {
+      if (!seen) return; collect(list);
+      if (!timer) timer = setTimeout(function () { (window.requestAnimationFrame || setTimeout)(play); }, 0);
+    });
+    mo.observe(doc.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'], attributeOldValue: true });
+    armed = setTimeout(function () { disarm(); seen = null; }, 700);
+  }
+  doc.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest(CHOICE + ',' + CHECK);
+    if (!t || t.disabled || t.getAttribute('aria-disabled') === 'true' || t.closest('[data-noanim]')) return;
+    arm();
+  }, true);
+  doc.addEventListener('submit', arm, true);
+  doc.addEventListener('keydown', function (e) { if (/^[1-5oOxX]$/.test(e.key) && !/INPUT|TEXTAREA/.test((e.target && e.target.tagName) || '')) arm(); }, true);
 })();
 </script>
 <script>
