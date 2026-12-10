@@ -15571,6 +15571,11 @@ button.armed { background: #D70015 !important; color: #fff !important; border-co
 
 /* 4차: 홈은 변수를 .home 안에서 다시 정하므로 거기서도 진하게 (라이트만, 다크는 아래 규칙이 이김) */
 .home, .wn { --h-soft: #44444C; --l-en: #A34400; }
+@media (prefers-color-scheme: dark) {
+:where(:root:not([data-theme="light"])) .home, :where(:root:not([data-theme="light"])) .wn { --h-soft: #A1A1A8; --l-en: #FFB340; }
+}
+:where(:root[data-theme="dark"]) .home, :where(:root[data-theme="dark"]) .wn { --h-soft: #A1A1A8; --l-en: #FFB340; }
+
 /* 홈 숫자 한 묶음씩 줄바꿈 */
 .hstat .hs { white-space: nowrap; }
 /* 교과서 빈칸 난이도 줄: 옆으로 넘친다는 표시 */
