@@ -7098,14 +7098,14 @@ window.__tbPinch = function (o) {
     });
     cur = name;
     sc.scrollTop = pos[name] || 0;
-    try { localStorage.setItem('k2-tab', name); } catch (e) {}
     if (push) {
+      try { localStorage.setItem('k2-tab', name); } catch (e) {}   // 사용자가 바꿀 때만 (처음 열 때 '빈칸표'를 최근으로 적지 않게)
       try { history.replaceState(null, '', '#' + name); } catch (e) { try { location.hash = name; } catch (e2) {} }
     }
   }
   doc.addEventListener('click', function (e) {
     var t = e.target && e.target.closest && e.target.closest('[data-tab]');
-    if (t) show(t.getAttribute('data-tab'), true);
+    if (t && !t.closest('#home, .hchip')) show(t.getAttribute('data-tab'), true);   // 홈 칩(통사·영어 포함)은 무시: 한국사 칩은 goTab이 탭 버튼을 누름
   });
   doc.querySelector('.tabs').addEventListener('keydown', function (e) {
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
@@ -13493,6 +13493,13 @@ window.__enApply = function (ev) {
       var v = get(TAB[k].key);
       [].forEach.call(home.querySelectorAll('.hchip[data-subj="' + k + '"]'), function (c) { c.classList.toggle('last', c.getAttribute('data-tab') === v); });
     });
+    // 칩 줄은 처음 자리로, 최근 칩이 안 보이면 그 칩만 보이게
+    [].forEach.call(home.querySelectorAll('.hchips'), function (row) {
+      row.scrollLeft = 0;
+      var l = row.querySelector('.hchip.last'); if (!l) return;
+      var over = (l.offsetLeft - row.offsetLeft) + l.offsetWidth + 34 - row.clientWidth; if (over > 0) row.scrollLeft = over;
+    });
+    try { if (window.__hmorePaint) window.__hmorePaint(); } catch (e) {}
     var last = get('k2-subject'), c = doc.getElementById('home-cont');
     if (NAME[last]) {
       var t = NAME[last], m = TAB[last], v = m ? get(m.key) : null;
@@ -13677,7 +13684,7 @@ window.__enApply = function (ev) {
       var yn = num(o, key(day(-1)));
       x.innerHTML = st >= 2 ? '어제까지 <b>' + st + '</b>일 이어서 풀었어요. 오늘 풀면 ' + (st + 1) + '일째'
         : yn ? '어제 <b>' + yn + '</b>문제 풀었어요. 오늘은 아직이에요'
-        : any ? '오늘은 아직 안 풀었어요' : '문제를 풀면 날마다 여기에 쌓여요';
+        : any ? '오늘은 아직 안 풀었어요' : '오늘 문제를 풀면 7일 기록이 시작돼요';
       s.innerHTML = '';
     }
     b.hidden = !(tn > best && best >= 10);
@@ -13689,6 +13696,7 @@ window.__enApply = function (ev) {
         '<span class="hd-w" aria-hidden="true">' + WD.charAt(dd.getDay()) + '</span><span class="hd-b" aria-hidden="true">' + (n ? (n > 999 ? '999+' : n) : '') + '</span></li>';
     }
     doc.getElementById('hd-wk').innerHTML = h;
+    doc.getElementById('hd-wk').hidden = !any;   // 기록이 하나도 없으면 빈 칸 7개 대신 한 줄 안내만
     if (grew) {
       var el = x.querySelector('.hd-n'); if (el) countUp(el, shown, tn);
       var c = box.querySelector('.hd-c.now'); if (c) { void c.offsetWidth; c.classList.add('bump'); }
@@ -16641,6 +16649,79 @@ html:has(#tbv.noimg) .tools[data-for="tb"] { display: none !important; }
       tip.hidden = false; setTimeout(function () { tip.hidden = true; }, 5200);
     }).observe(fab, { attributes: true, attributeFilter: ['aria-pressed'] });
   }
+})();
+</script>
+<style>
+/* ── 홈 3차 (home3.py) ── */
+.home { background-image: none !important; background-color: #F2F1EE;
+  --hf-base: #F2F1EE; --hf-card: #FFFFFF; --hf-edge: rgba(40, 36, 28, .09); --hf-spec: rgba(255, 255, 255, 0);
+  --hf-sh: 0 1px 2px rgba(40, 36, 28, .05); --hf-nav: #FFFFFF; }
+@media (prefers-color-scheme: dark) {
+:where(:root:not([data-theme="light"])) .home { background-color: #06070D; --hf-base: #06070D; --hf-card: #15161C; --hf-edge: rgba(255, 255, 255, .08); --hf-spec: rgba(255, 255, 255, 0);
+    --hf-sh: none; --hf-nav: #17181E; }
+}
+:where(:root[data-theme="dark"]) .home { background-color: #06070D; --hf-base: #06070D; --hf-card: #15161C; --hf-edge: rgba(255, 255, 255, .08); --hf-spec: rgba(255, 255, 255, 0);
+    --hf-sh: none; --hf-nav: #17181E; }
+
+/* 무광 카드: 위쪽 빛 줄·그림자 대신 얇은 테두리 하나 */
+.home .glass.hsub, .home .glass.hring, .home .htoday .hw, .home .hwid .hw, .home .glass.home-mode {
+  background: var(--hf-card) !important; box-shadow: inset 0 0 0 1px var(--hf-edge), var(--hf-sh) !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+/* 아래 메뉴도 무광 (흐림 없음 → 폰에서 가벼움) */
+.home .bnav { background: var(--hf-nav) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  box-shadow: inset 0 0 0 1px var(--hf-edge), 0 6px 20px rgba(0, 0, 0, .10) !important; }
+@media (prefers-color-scheme: dark) {
+:where(:root:not([data-theme="light"])) .home .bnav { box-shadow: inset 0 0 0 1px var(--hf-edge), 0 8px 24px rgba(0, 0, 0, .5) !important; }
+}
+:where(:root[data-theme="dark"]) .home .bnav { box-shadow: inset 0 0 0 1px var(--hf-edge), 0 8px 24px rgba(0, 0, 0, .5) !important; }
+
+/* 이어서 하기: 번지는 색 그림자 없이 */
+.home .cont { box-shadow: none !important; }
+/* 7일 칸: 기록 없으면 숨김(today.py) */
+.home .hd-wk[hidden] { display: none !important; }
+/* 칩: 자리 고정, 44px */
+.home .hchip.last { order: 0 !important; }
+.home .hchip { min-height: 44px !important; }
+/* 칩 줄 오른쪽 '›' (줄이 넘칠 때만) */
+.home .hsub { position: relative; }
+.home .hmore { position: absolute; right: 6px; width: 44px; height: 44px; margin-top: -22px; padding: 0; border: 0; background: none; z-index: 2;
+  display: grid; place-items: center; color: inherit; -webkit-tap-highlight-color: transparent; transition: opacity .2s; }
+.home .hmore::before { content: ''; width: 30px; height: 30px; border-radius: 50%; background: var(--hf-card); box-shadow: inset 0 0 0 1px var(--hf-edge), 0 1px 4px rgba(0, 0, 0, .12); grid-area: 1 / 1; }
+.home .hmore svg { grid-area: 1 / 1; position: relative; }
+.home .hmore[hidden] { display: grid !important; opacity: 0; pointer-events: none; }
+.home .hmore:active::before { transform: scale(.92); }
+@media (prefers-reduced-motion: reduce) { .home .hmore { transition: none; } }
+</style>
+<script>
+(function () {
+  var home = document.getElementById('home'); if (!home) return;
+  var SVG = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var rows = [].slice.call(home.querySelectorAll('.hsub .hchips'));
+  function place(row, btn) {
+    var card = row.closest('.hsub'); if (!card) return;
+    var r = row.getBoundingClientRect(), c = card.getBoundingClientRect();
+    btn.style.top = (r.top - c.top + r.height / 2) + 'px';
+    btn.hidden = !(row.scrollWidth - row.clientWidth > 4 && row.scrollLeft + row.clientWidth < row.scrollWidth - 4);
+  }
+  rows.forEach(function (row) {
+    var card = row.closest('.hsub'); if (!card) return;
+    var name = (card.querySelector('.stx b') || {}).textContent || '';
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'hmore';
+    b.setAttribute('aria-label', (name ? name.trim() + ' ' : '') + '바로 가기 더 보기'); b.innerHTML = SVG;
+    b.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var to = Math.min(row.scrollWidth - row.clientWidth, row.scrollLeft + row.clientWidth * .7);
+      try { row.scrollTo({ left: to, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); } catch (x) { row.scrollLeft = to; }
+    });
+    card.appendChild(b);
+    row.__hmore = b;
+    row.addEventListener('scroll', function () { place(row, b); }, { passive: true });
+  });
+  function all() { rows.forEach(function (row) { if (row.__hmore) place(row, row.__hmore); }); }
+  window.__hmorePaint = all;
+  window.addEventListener('resize', all);
+  if (window.MutationObserver) new MutationObserver(function () { if (!home.hidden) requestAnimationFrame(all); }).observe(home, { attributes: true, attributeFilter: ['hidden'] });
+  requestAnimationFrame(all); setTimeout(all, 600);
 })();
 </script>
 </body>
